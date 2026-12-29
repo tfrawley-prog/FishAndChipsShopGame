@@ -50,3 +50,6 @@ Five stars is excellent service. After choosing a business path, earn six-star C
 
 ## V0.9.4 — Save and return
 Tap the Saltwater logo during gameplay to pause and confirm returning to the main menu. Cancel resumes the exact shift. Confirm saves before returning; Continue resumes the active store. Reports, business selection and management also have a confirmed return control.
+
+## V0.9.5 — Automatic meal delivery
+All finished orders are served automatically, including dine-in tables. The optional waiter earns additional table tips; the normal kitchen and cash mechanics remain the same. Fully completed dockets in older saves are served on resume.

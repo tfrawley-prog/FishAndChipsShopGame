@@ -36,3 +36,5 @@ Original storefront, café and seafood house concept cards: built-in image gener
 - **Kitchen first:** retain the existing four cooking controls; create a modular base galley, expanded prep bench and extra equipment bay, then commercial kitchen. Keep dockets accessible across rooms. Equipment and staffing should solve bottlenecks, not add unnecessary taps.
 - **Outside second:** upgrade the existing shopfront in place (original signage and beach setting), then add route-specific takeaway window, outdoor café patio or premium entry/valet. Exterior gameplay should be unlocked only when its role exists.
 - One approved concept per space first; then create backgrounds at each tier, equipment sprites and navigation geometry. Build and test the actual room switch and role before adding the next major space.
+
+- V0.9.5 restores automatic delivery of all completed orders, including dine-in. The waiter earns additional table tips rather than requiring manual guest taps. Keep future role interactions genuinely useful and distinct.

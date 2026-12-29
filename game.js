@@ -13,7 +13,7 @@ const shifts=[
 const starterShifts=shifts.slice();
 let businessPath=null,shiftOrders=shifts[0].orders.slice(),bonusMode=false,bonusDef=null,bonusAvailable=false;
 const activeShift=()=>bonusMode?bonusDef:shifts[level]||shifts[0];
-const staffDefs=[{kind:'drink',name:'Drinks assistant',threshold:6,cost:65,wage:6,sprite:'local',detail:'Pours drinks for open dockets'},{kind:'chips',name:'Fryer cook',threshold:12,cost:100,wage:10,sprite:'tradie',detail:'Loads, cooks and serves chips'},{kind:'fish',name:'Seafood cook',threshold:8,cost:120,wage:12,sprite:'fisherman',detail:'Handles fish batches'},{kind:'burger',name:'Grill cook',threshold:8,cost:120,wage:12,sprite:'parent',detail:'Handles burger batches'},{kind:'waiter',name:'Waiter',threshold:4,cost:160,wage:15,sprite:'business',detail:'Delivers completed table meals'}];
+const staffDefs=[{kind:'drink',name:'Drinks assistant',threshold:6,cost:65,wage:6,sprite:'local',detail:'Pours drinks for open dockets'},{kind:'chips',name:'Fryer cook',threshold:12,cost:100,wage:10,sprite:'tradie',detail:'Loads, cooks and serves chips'},{kind:'fish',name:'Seafood cook',threshold:8,cost:120,wage:12,sprite:'fisherman',detail:'Handles fish batches'},{kind:'burger',name:'Grill cook',threshold:8,cost:120,wage:12,sprite:'parent',detail:'Handles burger batches'},{kind:'waiter',name:'Waiter',threshold:4,cost:160,wage:15,sprite:'business',detail:'Earns an extra $3 in tips per table meal'}];
 const emptyMastery=()=>Object.fromEntries(staffDefs.map(d=>[d.kind,0]));
 let mastery=emptyMastery(),staff={},drinkQueue=0,drinkDue=0,staffNext={},phase='menu',hasSession=false,reportSummary=null,savedAt=0,prestige=0,excellenceStreak=0,spawnRetry=0,manageReturnToReport=false,manageReturnToComplete=false,motionOwner=null,navViewport='';
 function choosePath(path){if(!branches[path])return;businessPath=path;shifts.splice(0,shifts.length,...starterShifts,...expansionShifts(path))}
@@ -157,7 +157,7 @@ function makeCustomer(c){
  const el=document.createElement('button');el.type='button';el.className='customer';el.dataset.id=c.id;el.setAttribute('aria-label','Customer '+c.person[1]);
  const src=art+'npc-'+c.person[0]+'.webp';
  el.innerHTML='<span class="foot-shadow"></span><span class="walker"><img class="sprite body" src="'+src+'" alt=""><img class="sprite leg left" src="'+src+'" alt=""><img class="sprite leg right" src="'+src+'" alt=""></span><em class="mood"></em><span class="order-bubble">!</span>';
- c.el=el;floor.append(el);el.onclick=()=>{if(c.stage==='counter')takeOrder(c);else if(c.stage==='waiting'&&c.table)deliverTable(c)};
+ c.el=el;floor.append(el);el.onclick=()=>{if(c.stage==='counter')takeOrder(c)};
  if(c.stage==='counter')el.classList.add('counter');if(c.stage==='exit')el.classList.add('leaving');if(c.stage==='waiting'&&c.table)el.classList.add('dine-in');if(c.face)el.style.setProperty('--face',c.face);return el;
 }
 function arriveCounter(c){c.stage='counter';c.born=elapsed;c.el.classList.add('counter');c.el.style.setProperty('--face',1);tone(660,.05);if(tutorialActive&&!tutorialCustomer){tutorialCustomer=c;showTutorialStep(0)}}
@@ -180,22 +180,26 @@ function exit(c){c.stage='exit';c.slot=-1;c.el.classList.remove('counter','angry
 function renderTickets(){const previousScroll=ticketsEl.scrollLeft;ticketsEl.innerHTML='';if(!tickets.length)ticketsEl.innerHTML='<div class="empty"><span>ORDER DOCKETS</span>No open orders.</div>';
  for(const t of tickets){let d=document.createElement('div');d.className='ticket'+(isReady(t)?' ready':'');d.dataset.id=t.id;const total=Object.values(t.need).reduce((a,b)=>a+b,0),done=Object.entries(t.need).reduce((s,[k,n])=>s+Math.min(n,t.done[k]||0),0);
  const items=Object.entries(t.need).map(([k,n])=>{const left=Math.max(0,n-(t.done[k]||0));return '<div class="ticket-item '+(!left?'done':'')+'" aria-label="'+k+' '+left+' remaining"><img src="'+art+k+'.webp" alt="'+k+'"><div class="counts">'+(left?'×'+left:'✓')+'</div></div>'}).join('');
- d.innerHTML='<div class="ticket-title"><b>#'+String(t.id).padStart(2,'0')+'</b><span>'+(t.customer.table?'T'+(t.customer.slot-5)+' · ':'')+t.customer.person[1]+'</span></div><div class="ticket-items">'+items+'</div>'+(t.customer.table&&isReady(t)?'<div class="deliver-label">TAP GUEST ✓</div>':'')+'<div class="ticket-patience"><i></i></div>';ticketsEl.append(d)}ticketsEl.scrollLeft=previousScroll;
+ d.innerHTML='<div class="ticket-title"><b>#'+String(t.id).padStart(2,'0')+'</b><span>'+(t.customer.table?'T'+(t.customer.slot-5)+' · ':'')+t.customer.person[1]+'</span></div><div class="ticket-items">'+items+'</div>'+'<div class="ticket-patience"><i></i></div>';ticketsEl.append(d)}ticketsEl.scrollLeft=previousScroll;
 }
 function isReady(t){return Object.entries(t.need).every(([k,n])=>(t.done[k]||0)>=n)}
 function fulfill(kind,n,owner=true){
  let supplied=0,donatedBefore=stats.donated||0;for(let x=0;x<n;x++){let t=tickets.find(t=>(t.done[kind]||0)<(t.need[kind]||0));if(!t){stats.donated=(stats.donated||0)+1;continue}t.done[kind]=(t.done[kind]||0)+1;supplied++}
  if(owner&&!bonusMode)mastery[kind]=(mastery[kind]||0)+supplied;
- for(const t of tickets.slice())if(isReady(t)){if(t.customer.table){if(t.readyAt==null){t.readyAt=elapsed;t.customer.el.classList.add('meal-ready');t.customer.el.querySelector('.order-bubble').textContent='✓';say('TABLE READY · TAP GUEST',1300);tone(820,.06)}}else completeOrder(t)}
+ completeReadyOrders();
  renderTickets();return {supplied,donated:(stats.donated||0)-donatedBefore};
 }
-function deliverTable(c,owner=true){
- if(!gameStarted||paused||!c.seated||c.stage!=='waiting')return;
- const t=tickets.find(t=>t.customer===c);if(!t||!isReady(t)){say('MEAL IS NOT READY YET');return}
- if(owner&&!bonusMode)mastery.waiter++;completeOrder(t);renderTickets();
+// All completed dockets go out immediately, including table orders.
+function completeReadyOrders(){
+ let changed=false;
+ for(const t of tickets.slice())if(isReady(t)){
+  if(t.customer.table&&!bonusMode&&!usingStaff('waiter'))mastery.waiter++;
+  completeOrder(t);changed=true
+ }
+ if(changed)renderTickets()
 }
 function ringBell(){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');tone(1046,.08,'sine',.055);setTimeout(()=>tone(1318,.11,'sine',.04),70)}
-function completeOrder(t){if(!tickets.includes(t))return;const age=elapsed-t.customer.taken,quick=age<22000,price={chips:5,fish:8,burger:10,drink:4},base=Object.entries(t.need).reduce((a,[k,n])=>a+price[k]*n,0),tip=quick?4:0,reward=Math.round((base+tip)*(bonusMode?1.65:(branches[businessPath]?.price||1))+(t.customer.table?3:0));
+function completeOrder(t){if(!tickets.includes(t))return;const age=elapsed-t.customer.taken,quick=age<22000,price={chips:5,fish:8,burger:10,drink:4},base=Object.entries(t.need).reduce((a,[k,n])=>a+price[k]*n,0),tip=quick?4:0,reward=Math.round((base+tip)*(bonusMode?1.65:(branches[businessPath]?.price||1))+(t.customer.table?3+(usingStaff('waiter')?3:0):0));
  money+=reward;stats.revenue+=reward;stats.served++;totalServed++;stats.quick+=quick?1:0;stats.serviceTime+=age;if(!bonusMode)rating=Math.min(5+prestige,rating+(quick?.13:.075));ringBell();exit(t.customer);tickets=tickets.filter(x=>x!==t);buzz(50);say((quick?'GOOD ON YA! ':'ORDER OUT! ')+'+$'+reward,1200);
  if(tutorialActive&&t.customer===tutorialCustomer){tutorialActive=false;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');lastSpawn=elapsed;say("THAT’S IT! KEEP ’EM HAPPY.",1500)}
 }
@@ -378,7 +382,7 @@ function resumeStore(){
   else if(c.stage==='waiting'&&(!c.seated||c.offstage)){const target=c.target||slots[c.slot]||[43,65];route(c,[target],()=>arriveWaiting(c))}
   else if(c.stage==='counter'&&c.offstage)route(c,[counter],()=>arriveCounter(c))
  }
- for(const info of saveData.tickets||[]){const c=customers.find(c=>c.id===info.customerId&&c.stage==='waiting');if(!c)continue;const t={id:info.id,customer:c,need:info.need,done:info.done,readyAt:info.readyAt};tickets.push(t);if(c.table&&isReady(t)){c.el.classList.add('meal-ready');c.el.querySelector('.order-bubble').textContent='✓'}}
+ for(const info of saveData.tickets||[]){const c=customers.find(c=>c.id===info.customerId&&c.stage==='waiting');if(!c)continue;const t={id:info.id,customer:c,need:info.need,done:info.done,readyAt:info.readyAt};tickets.push(t)}
  for(const [key,s] of Object.entries(stations)){const st=saveData.stationState?.[key];if(st&&['idle','cooking','ready','burn','fire','lifting'].includes(st.state))Object.assign(s,st);else resetStation(s);drawStation(s)}
  tutorialCustomer=customers.find(c=>c.id===saveData.tutorialCustomer)||null;if(tutorialActive&&tutorialCustomer)showTutorialStep(tutorialStep);else $('#tutorial').classList.add('hidden');
  $('.hint').classList.toggle('hide',tickets.length>0||spawned>1);renderTickets();drawDrink();reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();updateHUD();updateUpgradeUI();saveSnapshot();if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
@@ -390,6 +394,7 @@ function loop(now){
  const dt=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;elapsed+=dt;const sh=activeShift();
  const interval=bonusMode?sh.interval:Math.max(2900,sh.interval*(1.24-rating*.09));if((!tutorialActive&&elapsed-lastSpawn>=interval||tutorialActive&&spawned===0)&&spawn())lastSpawn=elapsed;
  moveCrowd(dt);
+ completeReadyOrders(); // also settles any fully cooked dockets from older saves
  for(const c of customers.slice()){if(!['counter','waiting'].includes(c.stage))continue;
   let age=elapsed-(c.stage==='counter'?c.born:c.taken),limit=c.stage==='counter'?Math.max(23000,c.patience*.6):c.patience,ratio= tutorialActive&&c===tutorialCustomer?0:age/limit;
   const mood=c.el.querySelector('.mood');mood.style.setProperty('--patience',Math.max(0,100-ratio*100)+'%');mood.className='mood '+(ratio>.82?'red':ratio>.6?'orange':ratio>.38?'yellow':'green');c.el.classList.toggle('angry',ratio>.75);if(ratio>.75&&!c.angrySeen){c.angrySeen=true;if(!bonusMode){rating=Math.max(0,rating-.045);stats.angry=(stats.angry||0)+1}}
@@ -406,7 +411,7 @@ function loop(now){
  if(!tutorialActive&&!bonusMode){for(const d of staffDefs){const k=d.kind;if(!usingStaff(k))continue;
   stats.staffUsed.add(k);if(elapsed<(staffNext[k]||0))continue;staffNext[k]=elapsed+750;
   if(k==='drink'){if(pending(k)>drinkQueue)pourDrink(true)}
-  else if(k==='waiter'){const t=tickets.find(t=>t.customer.table&&t.customer.seated&&t.readyAt!=null&&elapsed-t.readyAt>=1800);if(t)deliverTable(t.customer,false)}
+  else if(k==='waiter'){/* Extra tips are applied automatically in completeOrder. */}
   else{const s=stations[k];if(s.state==='fire')stationTap(s,true);else if(['ready','burn'].includes(s.state))collect(s,true);else if(s.state==='idle'&&pending(k)>0){const need=Math.min(cfg[k].cap,pending(k));for(let i=s.qty;i<need;i++)stationTap(s,true);if(s.qty)startStation(s,true)}}
  }}
  updateHUD();if(now-savedAt>=1000)saveSnapshot();if(spawned===shiftOrders.length&&stats.served+stats.missed===shiftOrders.length&&!customers.length){finishShift()}

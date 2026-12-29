@@ -10,32 +10,75 @@ const shifts=[
  {name:'Friday sunset',short:'SUNSET',day:'DAY 2',start:960,end:1110,interval:5200,patience:50000,orders:[order(2,2),order(1,0,2,1),order(1,1,0,1),order(2,0,1),order(0,2,0,2),order(3,0,0,1),order(1,0,2,2),order(2,1,0,1),order(0,1,1),order(2,0,2),order(1,2,0,2),order(2,0,1,1)]},
  {name:'Saturday beach rush',short:'BEACH RUSH',day:'DAY 3',start:660,end:870,interval:4400,patience:47000,orders:[order(2,1,1),order(1,0,2,1),order(3,2),order(2,0,1,2),order(0,2,1,1),order(2,0,2),order(1,2,0,1),order(3,0,0,2),order(1,0,2,2),order(2,1,0,1),order(1,1,1,1),order(3,2,0,1),order(0,0,3,2),order(2,2,1,1)]}
 ];
-const defs=[{kind:'chips',name:'Chip Fryer',cap:[3,4,5,6],cook:[7000,6500,6000,5400],cost:[45,90,160]},{kind:'fish',name:'Fish Fryer',cap:[2,3,4,5],cook:[8500,7900,7300,6600],cost:[50,100,175]},{kind:'burger',name:'Burger Grill',cap:[2,3,4,5],cook:[6500,6000,5500,5000],cost:[45,90,160]}];
+const starterShifts=shifts.slice();
+let businessPath=null,shiftOrders=shifts[0].orders.slice(),bonusMode=false,bonusDef=null,bonusAvailable=false;
+const activeShift=()=>bonusMode?bonusDef:shifts[level]||shifts[0];
+const staffDefs=[{kind:'drink',name:'Drinks assistant',threshold:6,cost:65,wage:6,sprite:'local',detail:'Pours drinks for open dockets'},{kind:'chips',name:'Fryer cook',threshold:12,cost:100,wage:10,sprite:'tradie',detail:'Loads, cooks and serves chips'},{kind:'fish',name:'Seafood cook',threshold:8,cost:120,wage:12,sprite:'fisherman',detail:'Handles fish batches'},{kind:'burger',name:'Grill cook',threshold:8,cost:120,wage:12,sprite:'parent',detail:'Handles burger batches'},{kind:'waiter',name:'Waiter',threshold:4,cost:160,wage:15,sprite:'business',detail:'Delivers completed table meals'}];
+const emptyMastery=()=>Object.fromEntries(staffDefs.map(d=>[d.kind,0]));
+let mastery=emptyMastery(),staff={},drinkQueue=0,drinkDue=0,staffNext={},phase='menu',hasSession=false,reportSummary=null,savedAt=0;
+function choosePath(path){if(!branches[path])return;businessPath=path;shifts.splice(0,shifts.length,...starterShifts,...expansionShifts(path))}
+function forecast(sh,rep,n){
+ const count=sh.orders.length;if(n===0)return count;
+ return Math.max(2,Math.round(count*(.48+.145*Math.max(0,Math.min(5,rep)))));
+}
+function plan(sh,rep,n){
+ const count=bonusMode?sh.orders.length:forecast(sh,rep,n);
+ return Array.from({length:count},(_,i)=>({...sh.orders[i%sh.orders.length]}))
+}
+function staffCap(n=level){return n<3?0:n<6?1:n<12?2:3}
+function usingStaff(k){return !bonusMode&&!tutorialActive&&staffCap()>0&&!!staff[k]?.enabled}
+function accruedCosts(){return phase==='shift'?((stats.ingredients||0)+(bonusMode?0:staffDefs.filter(d=>stats.staffUsed?.has(d.kind)).reduce((n,d)=>n+d.wage,0))+ (bonusMode?0:({original:6,cafe:12,premium:22}[businessPath]||0))):0}
+function availableCash(){return Math.max(0,money-accruedCosts())}
+function pending(k){return tickets.reduce((sum,t)=>sum+Math.max(0,(t.need[k]||0)-(t.done[k]||0)),0)}
+const defs=[{kind:'chips',name:'Chip Fryer',cap:[3,4,5,6,7,8],cook:[7000,6500,6000,5400,5000,4600],cost:[45,90,160,290,480]},{kind:'fish',name:'Fish Fryer',cap:[2,3,4,5,6,7],cook:[8500,7900,7300,6600,6100,5600],cost:[50,100,175,310,520]},{kind:'burger',name:'Burger Grill',cap:[2,3,4,5,6,7],cook:[6500,6000,5500,5000,4600,4200],cost:[45,90,160,290,480]}];
 const cfg=Object.fromEntries(defs.map(d=>[d.kind,{cap:d.cap[0],cook:d.cook[0],green:5500,burn:7500,level:1}]));
 const stations={}; $$('.station').forEach(el=>stations[el.dataset.kind]={el,kind:el.dataset.kind,qty:0,state:'idle',started:0,readyAt:0});
 let money=0,rating=3.5,id=0,level=0,elapsed=0,spawned=0,lastSpawn=0,customers=[],tickets=[],gameStarted=false,paused=false,reportOpen=false,lastFrame=0,stats={},totalServed=0,soundOn=true,tutorialActive=false,tutorialStep=0,tutorialCustomer=null,saveData=null,frameRunning=false;
-const SAVE='saltwater-v08-campaign';
-try{saveData=JSON.parse(localStorage.getItem(SAVE));if(!saveData||!Number.isInteger(saveData.level)||saveData.level<0||saveData.level>=shifts.length||!Number.isFinite(saveData.money)||!Number.isFinite(saveData.rating))saveData=null}catch{}
-if(saveData){$('#continueGame').classList.remove('hidden');$('#startGame span').textContent='NEW CAMPAIGN';}
-function saveCheckpoint(next=level){try{if(next>=shifts.length){localStorage.removeItem(SAVE);return}localStorage.setItem(SAVE,JSON.stringify({level:next,money,rating,totalServed,id,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level]))}))}catch{}}
-function restore(){if(!saveData)return;({money,rating,totalServed,id,level}=saveData);for(const d of defs){let l=Math.max(1,Math.min(4,saveData.equipment?.[d.kind]||1));Object.assign(cfg[d.kind],{level:l,cap:d.cap[l-1],cook:d.cook[l-1]})}}
+const SAVE='saltwater-v09-campaign',LEGACY='saltwater-v08-campaign';
+const clamp=(n,a,b,def=a)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):def;
+try{saveData=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem(LEGACY));if(!saveData||!Number.isInteger(saveData.level)||saveData.level<0||saveData.level>17||!Number.isFinite(saveData.money)||!Number.isFinite(saveData.rating)||saveData.level>6&&!branches[saveData.businessPath])saveData=null}catch{}
+if(saveData){
+ $('#continueGame').classList.remove('hidden');$('#startGame span').textContent='OPEN A NEW STORE';$('#startGame').classList.add('new-store');
+ const title=branches[saveData.businessPath]?.name||'Saltwater General Store',where=saveData.phase==='complete'?'Business built':saveData.phase==='growth'?'Choose your business':saveData.phase==='report'?'Shift report':saveData.bonusMode?'Night Rush':'Shift '+(saveData.level+1);
+ $('#saveSummary').innerHTML='<b>'+title+'</b><small>'+where+' · $'+Math.floor(clamp(saveData.money,0,99999999))+' cash · '+clamp(saveData.rating,0,5,3.5).toFixed(1)+' ★</small>';$('#saveSummary').classList.remove('hidden');
+}
+function saveCheckpoint(){saveSnapshot()}
+function saveSnapshot(){
+ if(!hasSession||phase==='menu')return;
+ try{
+  const customerData=customers.map(c=>({id:c.id,stage:c.stage,person:c.person,order:c.order,patience:c.patience,table:c.table,orderIndex:c.orderIndex,path:c.path,slot:c.slot,born:c.born,taken:c.taken,seated:c.seated,x:c.x,y:c.y,face:c.el.style.getPropertyValue('--face')}));
+  const state={version:2,phase,level,money,rating,totalServed,id,businessPath,mastery,staff,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
+   elapsed,spawned,lastSpawn,shiftOrders,bonusMode,bonusDef,bonusAvailable,reportSummary,stats:{...stats,staffUsed:[...(stats.staffUsed||[])]},drinkQueue,drinkDue,drinkOwner:$('#drink').dataset.owner,staffNext,
+   tutorialActive,tutorialStep,tutorialCustomer:tutorialCustomer?.id??null,customers:customerData,tickets:tickets.map(t=>({id:t.id,customerId:t.customer.id,need:t.need,done:t.done,readyAt:t.readyAt})),stationState:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,{qty:s.qty,state:s.state,started:s.started,readyAt:s.readyAt,liftAt:s.liftAt,owner:s.owner}]))};
+  localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();
+ }catch(e){console.warn('Could not save store',e)}
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSnapshot()});
+window.addEventListener('pagehide',saveSnapshot);
+document.addEventListener('click',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
+document.addEventListener('pointerup',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
+function restore(){if(!saveData)return;money=Math.floor(clamp(saveData.money,0,99999999));rating=clamp(saveData.rating,0,5,3.5);totalServed=Math.floor(clamp(saveData.totalServed,0,9999999));id=Math.floor(clamp(saveData.id,0,9999999));level=saveData.level;
+ if(branches[saveData.businessPath])choosePath(saveData.businessPath);
+ for(const d of staffDefs){mastery[d.kind]=Math.floor(clamp(saveData.mastery?.[d.kind],0,999999));if(saveData.staff?.[d.kind]?.hired)staff[d.kind]={hired:true,enabled:!!saveData.staff[d.kind].enabled}}
+ let active=0;for(const d of staffDefs)if(staff[d.kind]?.enabled&&++active>staffCap(level))staff[d.kind].enabled=false;
+ for(const d of defs){let l=Math.floor(clamp(saveData.equipment?.[d.kind],1,d.cap.length));Object.assign(cfg[d.kind],{level:l,cap:d.cap[l-1],cook:d.cook[l-1]})}}
 let audioCtx;
 function tone(freq=440,dur=.06,type='square',vol=.035){if(!soundOn)return;try{audioCtx ||= new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch{}}
 function buzz(ms=25){if(soundOn)try{navigator.vibrate?.(ms)}catch{}}
 function say(s,ms=1000){toast.textContent=s;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),ms)}
 function clockText(m){return Math.floor(m/60)%24+':'+String(m%60).padStart(2,'0')}
 function updateHUD(){
- $('#money').textContent=money;$('#rating').textContent=rating.toFixed(1);
- const sh=shifts[level], resolved=(stats.served||0)+(stats.missed||0), f=reportOpen?1:Math.min(.99,elapsed/(sh.interval*(sh.orders.length-1)+24000));
+ $('#money').textContent=availableCash();$('#rating').textContent=rating.toFixed(1);
+ const sh=activeShift(), resolved=(stats.served||0)+(stats.missed||0), f=reportOpen?1:Math.min(.99,elapsed/(sh.interval*(shiftOrders.length-1)+24000));
  $('#clock').textContent=clockText(Math.round(sh.start+(sh.end-sh.start)*f));
- $('#shiftLabel').textContent='L'+(level+1)+' · '+sh.short;
- $('#shiftProgress').textContent=resolved+'/'+sh.orders.length+' CUSTOMERS · '+sh.day;
- $('#shiftBar').style.width=100*resolved/sh.orders.length+'%';
+ $('#shiftLabel').textContent=bonusMode?'BONUS · NIGHT':'L'+(level+1)+' · '+sh.short;
+ $('#shiftProgress').textContent=resolved+'/'+shiftOrders.length+' CUSTOMERS · '+sh.day;
+ $('#shiftBar').style.width=100*resolved/shiftOrders.length+'%';
 }
 // Route graph in normalized coordinates of the actual illustrated shop. Feet follow clear tiles only.
 // Left doorway → below left table → centre aisle → counter. Waiting positions branch off centre aisle.
 const door=[7,56], entrance=[10,65], junction=[45,65], counter=[50,83];
-const slots=[[31,77],[65,78],[48,70],[47,56],[48,43],[57,55]];
+const slots=[[31,77],[65,78],[48,70],[47,56],[48,43],[57,55],[41,55],[61,61]];
 function place(c,x,y){c.x=x;c.y=y;c.el.style.left=x+'%';c.el.style.top=y+'%';c.el.style.zIndex=String(10+Math.floor(y));c.el.style.setProperty('--depth',String(.77+y*.0028))}
 function route(c,points,next){c.path=points.slice();c.arrive=next;c.el.classList.toggle('walking',!!c.path.length)}
 function advance(c,dt){
@@ -46,91 +89,202 @@ function advance(c,dt){
  if(!c.path.length&&c.arrive){c.el.classList.remove('walking');let f=c.arrive;c.arrive=null;f()}
 }
 function spawn(){
- const sh=shifts[level]; if(spawned>=sh.orders.length||customers.some(c=>['enter','counter'].includes(c.stage))||customers.filter(c=>!['exit'].includes(c.stage)).length>=slots.length+1)return false;
+ const sh=activeShift(); if(spawned>=shiftOrders.length||customers.some(c=>['enter','counter'].includes(c.stage))||customers.filter(c=>!['exit'].includes(c.stage)).length>=7)return false;
  const i=spawned++,p=roles[(i+level*3)%Math.min(roles.length,8+level*2)];
- const c={id:++id,stage:'enter',person:p,order:{...sh.orders[i]},patience:sh.patience,path:[],slot:-1,born:elapsed};
- let el=document.createElement('button');el.type='button';el.className='customer';el.dataset.id=c.id;el.setAttribute('aria-label','Customer '+p[1]);
- const src=art+'npc-'+p[0]+'.webp';
- el.innerHTML='<span class="foot-shadow"></span><span class="walker"><img class="sprite body" src="'+src+'" alt=""><img class="sprite leg left" src="'+src+'" alt=""><img class="sprite leg right" src="'+src+'" alt=""></span><em class="mood"></em><span class="order-bubble">!</span>';
- c.el=el;floor.append(el);customers.push(c);place(c,...door);el.onclick=()=>takeOrder(c);
- route(c,[entrance,junction,[50,73],counter],()=>{c.stage='counter';c.born=elapsed;el.classList.add('counter');el.style.setProperty('--face',1);tone(660,.05);if(tutorialActive&&!tutorialCustomer){tutorialCustomer=c;showTutorialStep(0)}});
+ const c={id:++id,stage:'enter',person:p,order:{...shiftOrders[i]},patience:sh.patience,table:false,orderIndex:i,path:[],slot:-1,born:elapsed};
+ makeCustomer(c);place(c,...door);customers.push(c);route(c,[entrance,junction,[50,73],counter],()=>arriveCounter(c));
  return true;
 }
+function makeCustomer(c){
+ const el=document.createElement('button');el.type='button';el.className='customer';el.dataset.id=c.id;el.setAttribute('aria-label','Customer '+c.person[1]);
+ const src=art+'npc-'+c.person[0]+'.webp';
+ el.innerHTML='<span class="foot-shadow"></span><span class="walker"><img class="sprite body" src="'+src+'" alt=""><img class="sprite leg left" src="'+src+'" alt=""><img class="sprite leg right" src="'+src+'" alt=""></span><em class="mood"></em><span class="order-bubble">!</span>';
+ c.el=el;floor.append(el);el.onclick=()=>{if(c.stage==='counter')takeOrder(c);else if(c.stage==='waiting'&&c.table)deliverTable(c)};
+ if(c.stage==='counter')el.classList.add('counter');if(c.stage==='exit')el.classList.add('leaving');if(c.stage==='waiting'&&c.table)el.classList.add('dine-in');if(c.face)el.style.setProperty('--face',c.face);return el;
+}
+function arriveCounter(c){c.stage='counter';c.born=elapsed;c.el.classList.add('counter');c.el.style.setProperty('--face',1);tone(660,.05);if(tutorialActive&&!tutorialCustomer){tutorialCustomer=c;showTutorialStep(0)}}
+function arriveWaiting(c){c.el.style.setProperty('--face',1);c.seated=true}
+function arriveExit(c){c.el.remove();customers=customers.filter(x=>x!==c)}
 function takeOrder(c){if(!gameStarted||paused||c.stage!=='counter'||(tutorialActive&&c!==tutorialCustomer))return;
- const used=new Set(customers.filter(x=>x!==c&&x.slot>=0&&x.stage!=='exit').map(x=>x.slot));c.slot=slots.findIndex((_,i)=>!used.has(i));if(c.slot<0){say('WAITING AREA FULL');return}
- c.stage='waiting';c.taken=elapsed;c.el.classList.remove('counter');const [x,y]=slots[c.slot];route(c,[[50,73],[45,Math.min(73,y)],[x,y]],()=>{c.el.style.setProperty('--face',1)});
+ const used=new Set(customers.filter(x=>x!==c&&x.slot>=0&&x.stage!=='exit').map(x=>x.slot)),branch=bonusMode?null:branches[businessPath];
+ const tableSlot=branch&&level>=6&&((c.orderIndex%4)<Math.round(branch.service*4))?[6,7].find(i=>!used.has(i)):undefined;
+ const normalSlot=[0,1,2,3,4,5].find(i=>!used.has(i));
+ c.slot=tableSlot??normalSlot??-1;c.table=tableSlot!==undefined;if(c.slot<0){say('WAITING AREA FULL');return}
+ c.stage='waiting';c.taken=elapsed;c.el.classList.remove('counter');c.el.classList.toggle('dine-in',c.table);const [x,y]=slots[c.slot];route(c,[[50,73],[45,Math.min(73,y)],[x,y]],()=>arriveWaiting(c));
  tickets.push({id:c.id,customer:c,need:{...c.order},done:{}});buzz(28);tone(520,.045);say('ORDER #'+c.id+' TAKEN');renderTickets();$('.hint').classList.add('hide');if(tutorialActive&&c===tutorialCustomer){tutorialStep=1;showTutorialStep(1)}
 }
-function exit(c){c.stage='exit';c.slot=-1;c.el.classList.remove('counter','angry');c.el.classList.add('leaving');c.el.onclick=null;
+function exit(c){c.stage='exit';c.slot=-1;c.el.classList.remove('counter','angry','meal-ready','dine-in');c.el.classList.add('leaving');c.el.onclick=null;
  // Leave through clear centre and below left table, never through furniture.
- route(c,[[45,c.y],[45,65],entrance,door,[1,56]],()=>{c.el.remove();customers=customers.filter(x=>x!==c)});
+ route(c,[[45,c.y],[45,65],entrance,door,[1,56]],()=>arriveExit(c));
 }
-function renderTickets(){ticketsEl.innerHTML='';if(!tickets.length)ticketsEl.innerHTML='<div class="empty"><span>ORDER DOCKETS</span>No open orders.</div>';
+function renderTickets(){const previousScroll=ticketsEl.scrollLeft;ticketsEl.innerHTML='';if(!tickets.length)ticketsEl.innerHTML='<div class="empty"><span>ORDER DOCKETS</span>No open orders.</div>';
  for(const t of tickets){let d=document.createElement('div');d.className='ticket'+(isReady(t)?' ready':'');d.dataset.id=t.id;const total=Object.values(t.need).reduce((a,b)=>a+b,0),done=Object.entries(t.need).reduce((s,[k,n])=>s+Math.min(n,t.done[k]||0),0);
- d.innerHTML='<div class="ticket-title"><b>#'+String(t.id).padStart(2,'0')+'</b><span>'+t.customer.person[1]+'</span></div><div class="ticket-items">'+Object.entries(t.need).map(([k,n])=>'<div class="ticket-item '+((t.done[k]||0)>=n?'done':'')+'"><img src="'+art+k+'.webp" alt="'+k+'"><div class="counts">×'+n+'<small>'+((t.done[k]||0)>=n?'✓':(t.done[k]||0)+'/'+n)+'</small></div></div>').join('')+'</div><div class="ticket-progress"><i style="width:'+done/total*100+'%"></i></div><div class="ticket-patience"><i></i></div>';ticketsEl.append(d)}
+ d.innerHTML='<div class="ticket-title"><b>#'+String(t.id).padStart(2,'0')+'</b><span>'+(t.customer.table?'T'+(t.customer.slot-5)+' · ':'')+t.customer.person[1]+'</span></div><div class="ticket-items">'+Object.entries(t.need).map(([k,n])=>'<div class="ticket-item '+((t.done[k]||0)>=n?'done':'')+'"><img src="'+art+k+'.webp" alt="'+k+'"><div class="counts">×'+n+'<small>'+((t.done[k]||0)>=n?'✓':(t.done[k]||0)+'/'+n)+'</small></div></div>').join('')+'</div>'+(t.customer.table&&isReady(t)?'<div class="deliver-label">TAP GUEST TO SERVE</div>':'')+'<div class="ticket-progress"><i style="width:'+done/total*100+'%"></i></div><div class="ticket-patience"><i></i></div>';ticketsEl.append(d)}ticketsEl.scrollLeft=previousScroll;
 }
 function isReady(t){return Object.entries(t.need).every(([k,n])=>(t.done[k]||0)>=n)}
-function fulfill(kind,n){for(let x=0;x<n;x++){let t=tickets.find(t=>(t.done[kind]||0)<(t.need[kind]||0));if(!t){stats.waste++;continue}t.done[kind]=(t.done[kind]||0)+1}for(const t of tickets.slice())if(isReady(t))completeOrder(t);renderTickets()}
+function fulfill(kind,n,owner=true){
+ let supplied=0;for(let x=0;x<n;x++){let t=tickets.find(t=>(t.done[kind]||0)<(t.need[kind]||0));if(!t){stats.waste++;continue}t.done[kind]=(t.done[kind]||0)+1;supplied++}
+ if(owner&&!bonusMode)mastery[kind]=(mastery[kind]||0)+supplied;
+ for(const t of tickets.slice())if(isReady(t)){if(t.customer.table){if(t.readyAt==null){t.readyAt=elapsed;t.customer.el.classList.add('meal-ready');t.customer.el.querySelector('.order-bubble').textContent='✓';say('TABLE READY · TAP GUEST',1300);tone(820,.06)}}else completeOrder(t)}
+ renderTickets();
+}
+function deliverTable(c,owner=true){
+ if(!gameStarted||paused||!c.seated||c.stage!=='waiting')return;
+ const t=tickets.find(t=>t.customer===c);if(!t||!isReady(t)){say('MEAL IS NOT READY YET');return}
+ if(owner&&!bonusMode)mastery.waiter++;completeOrder(t);renderTickets();
+}
 function ringBell(){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');tone(1046,.08,'sine',.055);setTimeout(()=>tone(1318,.11,'sine',.04),70)}
-function completeOrder(t){if(!tickets.includes(t))return;const age=elapsed-t.customer.taken,quick=age<22000,price={chips:5,fish:8,burger:10,drink:4},base=Object.entries(t.need).reduce((a,[k,n])=>a+price[k]*n,0),tip=quick?4:0,reward=base+tip;
- money+=reward;stats.revenue+=reward;stats.served++;totalServed++;stats.quick+=quick?1:0;stats.serviceTime+=age;rating=Math.min(5,rating+(quick?.13:.075));ringBell();exit(t.customer);tickets=tickets.filter(x=>x!==t);buzz(50);say((quick?'GOOD ON YA! ':'ORDER OUT! ')+'+$'+reward,1200);
+function completeOrder(t){if(!tickets.includes(t))return;const age=elapsed-t.customer.taken,quick=age<22000,price={chips:5,fish:8,burger:10,drink:4},base=Object.entries(t.need).reduce((a,[k,n])=>a+price[k]*n,0),tip=quick?4:0,reward=Math.round((base+tip)*(bonusMode?1.65:(branches[businessPath]?.price||1))+(t.customer.table?3:0));
+ money+=reward;stats.revenue+=reward;stats.served++;totalServed++;stats.quick+=quick?1:0;stats.serviceTime+=age;if(!bonusMode)rating=Math.min(5,rating+(quick?.13:.075));ringBell();exit(t.customer);tickets=tickets.filter(x=>x!==t);buzz(50);say((quick?'GOOD ON YA! ':'ORDER OUT! ')+'+$'+reward,1200);
  if(tutorialActive&&t.customer===tutorialCustomer){tutorialActive=false;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');lastSpawn=elapsed;say("THAT’S IT! KEEP ’EM HAPPY.",1500)}
 }
-function allowed(s){return gameStarted&&!paused&&(!tutorialActive||s.kind==='chips')}
-function stationTap(s){if(!allowed(s))return;if(s.state==='fire'){stats.burns++;rating=Math.max(0,rating-.15);resetStation(s);say('FIRE OUT — BACK TO WORK');return}
- if(s.state!=='idle'||(tutorialActive&&tutorialStep!==1))return;
- if(s.qty<cfg[s.kind].cap){s.qty++;buzz(12);tone(250+s.qty*45,.035);drawStation(s);if(tutorialActive){tutorialStep=2;showTutorialStep(2)}}}
-function startStation(s){if(!allowed(s)||s.state!=='idle'||!s.qty||(tutorialActive&&tutorialStep!==2))return;
- s.state='cooking';s.started=elapsed;s.readyAt=elapsed+cfg[s.kind].cook;drawStation(s);buzz(28);tone(180,.07);if(tutorialActive){tutorialStep=3;showTutorialStep(3)}}
-function collect(s){if(!allowed(s)||!['ready','burn'].includes(s.state)||(tutorialActive&&tutorialStep!==4))return;const burned=s.state==='burn',qty=s.qty;
- if(burned){stats.burns++;stats.waste+=qty;rating=Math.max(0,rating-.10);say('BURNT BATCH — BINNED');tone(110,.12,'sawtooth')}else{fulfill(s.kind,qty);buzz(45);tone(780,.055)}
- s.state='lifting';s.liftAt=elapsed+380;drawStation(s)}
-function resetStation(s){Object.assign(s,{qty:0,state:'idle',started:0,readyAt:0});drawStation(s)}
-function drawStation(s){s.el.dataset.state=s.state;s.el.dataset.qty=s.qty;s.el.className='station '+s.kind+' '+s.state+(s.el.classList.contains('tutorial-target')?' tutorial-target':'');const food=s.el.querySelector('.station-food');food.src=art+'food-'+s.kind+'-'+(['ready','burn','fire','lifting'].includes(s.state)?'cooked':'raw')+'.webp';
+function allowed(s,auto=false){return gameStarted&&!paused&&(!tutorialActive||s.kind==='chips')&&(auto||!usingStaff(s.kind))}
+function pulse(el,kind='ok'){
+ el.classList.remove('pulse-ok','pulse-no');void el.offsetWidth;el.classList.add(kind==='ok'?'pulse-ok':'pulse-no');
+}
+function stationTap(s,auto=false){if(!allowed(s,auto)){if(!auto&&usingStaff(s.kind))say('STAFF ARE WORKING THIS STATION');return}
+ if(s.state==='fire'){resetStation(s);say('FIRE OUT — BACK TO WORK');pulse(s.el);return}
+ if(s.state!=='idle'||(tutorialActive&&tutorialStep!==1)){if(!auto)pulse(s.el,'no');return}
+ if(s.qty<cfg[s.kind].cap){s.qty++;stats.ingredients+=({chips:1,fish:2,burger:2})[s.kind];buzz(12);tone(250+s.qty*45,.035);drawStation(s);pulse(s.el);if(tutorialActive){tutorialStep=2;showTutorialStep(2)}}else if(!auto){pulse(s.el,'no');say('BASKET FULL · SWIPE DOWN')}}
+function startStation(s,auto=false){if(!allowed(s,auto)){if(!auto&&usingStaff(s.kind))say('STAFF ARE WORKING THIS STATION');return}if(s.state!=='idle'||!s.qty||(tutorialActive&&tutorialStep!==2)){if(!auto){pulse(s.el,'no');if(!s.qty)say('TAP TO LOAD FIRST')}return}
+ s.state='cooking';s.started=elapsed;s.readyAt=elapsed+cfg[s.kind].cook*(auto?1.18:1);s.owner=!auto;drawStation(s);pulse(s.el);buzz(28);tone(180,.07);if(tutorialActive){tutorialStep=3;showTutorialStep(3)}}
+function collect(s,auto=false){if(!allowed(s,auto))return;if(!['ready','burn'].includes(s.state)||(tutorialActive&&tutorialStep!==4)){if(!auto)pulse(s.el,'no');return}
+ const burned=s.state==='burn',qty=s.qty;if(burned){stats.waste+=qty;if(!bonusMode)rating=Math.max(0,rating-.10);say('BURNT BATCH — BINNED');tone(110,.12,'sawtooth')}else{fulfill(s.kind,qty,s.owner!==false&&!auto);buzz(45);tone(780,.055)}
+ s.state='lifting';s.liftAt=elapsed+380;drawStation(s);pulse(s.el)}
+function resetStation(s){Object.assign(s,{qty:0,state:'idle',started:0,readyAt:0,owner:true});drawStation(s)}
+function drawStation(s){s.el.dataset.state=s.state;s.el.dataset.qty=s.qty;for(const state of ['idle','cooking','ready','burn','fire','lifting'])s.el.classList.toggle(state,state===s.state);s.el.classList.toggle('staffed',usingStaff(s.kind));const food=s.el.querySelector('.station-food'),src=art+'food-'+s.kind+'-'+(['ready','burn','fire','lifting'].includes(s.state)?'cooked':'raw')+'.webp';if(!food.getAttribute('src')||food.getAttribute('src')!==src)food.src=src;
  const strong=s.el.querySelector('strong'),small=s.el.querySelector('small'),bar=s.el.querySelector('.bar i');strong.textContent=s.qty+'/'+cfg[s.kind].cap;
- const labels={idle:'tap load · swipe ↓',cooking:'COOKING',ready:'READY · swipe ↑',burn:'BURNING! SWIPE ↑',fire:'FIRE — TAP!',lifting:'SENDING…'};small.textContent=labels[s.state];if(s.state==='idle')bar.style.width='0';if(['ready','burn','lifting'].includes(s.state))bar.style.width='100%'}
-for(const s of Object.values(stations)){let sy=null;s.el.addEventListener('pointerdown',e=>{sy=e.clientY;s.el.setPointerCapture(e.pointerId)});s.el.addEventListener('pointercancel',()=>sy=null);s.el.addEventListener('pointerup',e=>{if(sy===null)return;let dy=e.clientY-sy;sy=null;if(dy>28)startStation(s);else if(dy<-28)collect(s);else stationTap(s)});s.el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();s.state==='idle'&&s.qty?startStation(s):['ready','burn'].includes(s.state)?collect(s):stationTap(s)}})}
-$('#drink').onclick=()=>{if(!gameStarted||paused||tutorialActive)return;fulfill('drink',1);buzz(15);tone(600,.04);say('DRINK SENT')};
-function upgradeRows(box){box.innerHTML='';for(const d of defs){let c=cfg[d.kind],idx=c.level-1,max=idx>=3,cost=max?0:d.cost[idx],row=document.createElement('div');row.className='upgrade-row';row.innerHTML='<img src="'+art+'equipment-'+d.kind+'.webp" alt=""><b>'+d.name+' <span class="level">LV '+c.level+'</span></b><small>'+ (max?'Fully upgraded':c.cap+' → '+d.cap[idx+1]+' portions · '+(c.cook/1000).toFixed(1)+' → '+(d.cook[idx+1]/1000).toFixed(1)+'s')+'</small><button '+(max||money<cost?'disabled':'')+'>'+(max?'MAX':'$'+cost)+'</button>';row.querySelector('button').onclick=()=>buyUpgrade(d);box.append(row)}}
-function updateUpgradeUI(){$('#upgradeCash').textContent='$'+money;$('#reportCash').textContent='$'+money;upgradeRows($('#upgradeList'));upgradeRows($('#reportUpgrades'))}
-function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=3||money<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();if(reportOpen)saveCheckpoint(level+1);buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
-$('#upgradeBtn').onclick=()=>{if(!gameStarted||reportOpen)return;paused=true;updateUpgradeUI();$('#upgradeOverlay').classList.remove('hidden');$('#app').classList.add('paused')};
+ const labels={idle:s.qty?'LOADED · SWIPE ↓':'TAP TO LOAD',cooking:'COOKING',ready:'READY · SWIPE ↑',burn:'BURNING! SWIPE ↑',fire:'FIRE — TAP!',lifting:'SENDING…'};small.textContent=usingStaff(s.kind)?'STAFF · '+s.state.toUpperCase():labels[s.state];if(s.state==='idle')bar.style.width='0';if(['ready','burn','lifting'].includes(s.state))bar.style.width='100%'}
+for(const s of Object.values(stations)){let pointer=null,sy=null;
+ s.el.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;pointer=e.pointerId;sy=e.clientY;s.el.classList.add('pressed');try{s.el.setPointerCapture(e.pointerId)}catch{}});
+ const cancel=e=>{if(e.pointerId===pointer){pointer=null;sy=null;s.el.classList.remove('pressed')}};
+ s.el.addEventListener('pointercancel',cancel);s.el.addEventListener('lostpointercapture',cancel);
+ s.el.addEventListener('pointerup',e=>{if(e.pointerId!==pointer||sy===null)return;const dy=e.clientY-sy;cancel(e);if(dy>28)startStation(s);else if(dy<-28)collect(s);else stationTap(s)});
+ s.el.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowDown'){e.preventDefault();startStation(s)}else if(e.key==='ArrowUp'){e.preventDefault();collect(s)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();s.state==='fire'?stationTap(s):s.state==='idle'?stationTap(s):collect(s)}})}
+function drawDrink(){const el=$('#drink');el.classList.toggle('staffed',usingStaff('drink'));el.classList.toggle('pouring',drinkQueue>0);$('#drinkCount').textContent=drinkQueue?String(drinkQueue):'READY';$('#drinkAction').textContent=usingStaff('drink')?'STAFF · AUTO':drinkQueue?'POURING…':'TAP TO POUR';el.querySelector('.drink-bar i').style.width=drinkQueue?Math.max(0,Math.min(100,100*(1-(drinkDue-elapsed)/500)))+'%':'0%'}
+function pourDrink(auto=false){if(!gameStarted||paused||tutorialActive)return;if(!auto&&usingStaff('drink')){say('STAFF ARE WORKING THIS STATION');return}if(pending('drink')<=drinkQueue){if(!auto){pulse($('#drink'),'no');say('NO DRINKS NEEDED')}return}
+ if(drinkQueue>=3){if(!auto)pulse($('#drink'),'no');return}drinkQueue++;stats.ingredients++;if(drinkQueue===1){drinkDue=elapsed+500;$('#drink').dataset.owner=auto?'0':'1'}pulse($('#drink'));drawDrink();buzz(15);tone(600,.035)}
+$('#drink').onclick=()=>pourDrink();
+function finishDrink(){if(!drinkQueue||elapsed<drinkDue)return;let owner=$('#drink').dataset.owner!=='0';if(pending('drink')>0){fulfill('drink',1,owner);tone(760,.035);buzz(12)}drinkQueue--;drinkDue=elapsed+500;drawDrink()}
+function upgradeRows(box){box.innerHTML='';for(const d of defs){let c=cfg[d.kind],idx=c.level-1,max=idx>=d.cap.length-1,cost=max?0:d.cost[idx],row=document.createElement('div');row.className='upgrade-row';row.innerHTML='<img src="'+art+'equipment-'+d.kind+'.webp" alt=""><b>'+d.name+' <span class="level">LV '+c.level+'</span></b><small>'+ (max?'Fully upgraded':c.cap+' → '+d.cap[idx+1]+' portions · '+(c.cook/1000).toFixed(1)+' → '+(d.cook[idx+1]/1000).toFixed(1)+'s')+'</small><button '+(max||availableCash()<cost?'disabled':'')+'>'+(max?'MAX':'$'+cost)+'</button>';row.querySelector('button').onclick=()=>buyUpgrade(d);box.append(row)}}
+function staffRows(box){
+ const cap=staffCap(reportOpen?level+1:level),active=Object.values(staff).filter(s=>s.enabled).length;
+ box.innerHTML='<div class="manager-note">ACTIVE STAFF '+active+'/'+cap+' · MASTER THE JOB FIRST<br><small>Staff work a little slower than you. Wages come from shift takings.</small></div>';
+ for(const d of staffDefs){
+  if(d.kind==='waiter'&&(!businessPath||businessPath==='original'))continue;
+  const hired=staff[d.kind]?.hired,enabled=staff[d.kind]?.enabled,skill=mastery[d.kind]||0,locked=!hired&&(cap===0||skill<d.threshold),row=document.createElement('div');
+  row.className='upgrade-row staff-row';
+  row.innerHTML='<img src="'+art+'npc-'+d.sprite+'.webp" alt=""><b>'+d.name+' <span class="level">'+(enabled?'ON SHIFT':hired?'HIRED':'')+'</span></b><small>'+d.detail+' · $'+d.wage+'/shift<br>'+(hired?'Toggle when you need help':'Mastery '+Math.min(skill,d.threshold)+'/'+d.threshold+' · Hire $'+d.cost)+'</small><button '+(!hired&&(locked||availableCash()<d.cost)||hired&&!enabled&&active>=cap?'disabled':'')+'>'+(hired?(enabled?'BENCH':'ASSIGN'):locked?'LOCKED':'$'+d.cost)+'</button>';
+  row.querySelector('button').onclick=()=>{if(hired){if(!enabled&&active>=cap)return;staff[d.kind].enabled=!enabled}else{if(locked||availableCash()<d.cost)return;money-=d.cost;staff[d.kind]={hired:true,enabled:active<cap}}if(!reportOpen&&usingStaff(d.kind))stats.staffUsed.add(d.kind);if(reportOpen)saveCheckpoint(level+1);Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();pulse(row);say(hired?(staff[d.kind].enabled?'STAFF ASSIGNED':'STAFF OFF DUTY'):d.name.toUpperCase()+' HIRED')};box.append(row)
+ }
+}
+function growthRows(box){
+ box.innerHTML='<div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Three equally viable destinations · unlock after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop future"><b>04 · FUTURE EXPANSIONS</b><small>New premises, patio, valet & new roles · planned</small></div></div>';
+ if(!businessPath&&reportOpen&&level>=3&&level<5&&!bonusMode){const btn=document.createElement('button');btn.className='primary';btn.textContent='EARLY EXPANSION PERMIT · $250';btn.disabled=money<250||rating<4.4;btn.onclick=()=>{if(money<250||rating<4.4)return;money-=250;openGrowth()};box.append(btn);box.insertAdjacentHTML('beforeend','<small class="path-note">Requires a 4.4★ reputation. Spend earned shop cash to reach the crossroads up to two shifts early.</small>')}
+}
+function updateUpgradeUI(){
+ $('#upgradeCash').textContent='$'+availableCash();$('#reportCash').textContent='$'+money;$('#reservedCosts').textContent=accruedCosts()?'$'+accruedCosts()+' reserved for accrued shift costs':'';
+ upgradeRows($('#upgradeList'));upgradeRows($('#reportUpgrades'));staffRows($('#staffList'));staffRows($('#reportStaff'));growthRows($('#growthList'));growthRows($('#reportGrowth'))
+}
+function selectTab(group,tab){
+ const panels=group==='manage'?['upgradeList','staffList','growthList']:['reportUpgrades','reportStaff','reportGrowth'];const tabs=['equipment','staff','growth'];
+ const base=$('[data-tabs="'+group+'"]');base.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));
+ panels.forEach((p,i)=>$('#'+p).classList.toggle('hidden',tabs[i]!==tab))
+}
+$$('.manager-tabs button').forEach(b=>b.onclick=()=>selectTab(b.closest('.manager-tabs').dataset.tabs,b.dataset.tab));
+function openGrowth(){
+ phase='growth';hasSession=true;level=6;bonusMode=false;reportOpen=false;paused=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.remove('hidden');$('#app').classList.add('paused');const box=$('#pathChoices');box.innerHTML='';
+ for(const [key,b] of Object.entries(branches)){const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="assets/art-v09/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
+}
+function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=d.cap.length-1||availableCash()<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();if(reportOpen)saveCheckpoint(level+1);buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
+$('#upgradeBtn').onclick=()=>{if(!gameStarted||reportOpen)return;paused=true;selectTab('manage','equipment');updateUpgradeUI();$('#upgradeOverlay').classList.remove('hidden');$('#app').classList.add('paused')};
 $('#closeUpgrades').onclick=()=>{$('#upgradeOverlay').classList.add('hidden');paused=false;lastFrame=performance.now();$('#app').classList.remove('paused')};
 function clearTutorialTarget(){$$('.tutorial-target').forEach(x=>x.classList.remove('tutorial-target'))}
 function showTutorialStep(step){clearTutorialTarget();$('#tutorial').classList.remove('hidden');const copy=[['1 · TAKE THE ORDER','Tap the customer at the order bench.','●'],['2 · LOAD THE CHIPS','Tap the chip fryer once to load one portion.','●'],['3 · START COOKING','Swipe down on the fryer to lower the basket.','↓'],['4 · LET THEM COOK','Watch for the green ready indicator!','…'],['5 · SEND THE CHIPS','Swipe up to lift and serve the chips.','↑']][step];$('#tutorialTitle').textContent=copy[0];$('#tutorialText').textContent=copy[1];$('#tutorialGesture').textContent=copy[2];(step===0?tutorialCustomer?.el:stations.chips.el)?.classList.add('tutorial-target')}
+function setShopStyle(){
+ $('#shop').dataset.shift=bonusMode?'night':String(level%6);$('#shop').dataset.path=businessPath||'starter';
+ $('#counter span').textContent=businessPath?branches[businessPath].name.toUpperCase():'ORDER RAIL';
+ $('#shop').classList.toggle('table-service',!bonusMode&&businessPath&&businessPath!=='original');
+}
 function beginShift(n,tut=false){
- level=n;$('#shop').dataset.shift=String(n);elapsed=0;lastSpawn=-99999;spawned=0;stats={served:0,missed:0,quick:0,burns:0,waste:0,revenue:0,serviceTime:0};customers=[];tickets=[];floor.innerHTML='';renderTickets();for(const s of Object.values(stations))resetStation(s);tutorialActive=tut;tutorialStep=0;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');$('.hint').classList.remove('hide');$('#shiftReport').classList.add('hidden');$('#menu').classList.add('hidden');reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();saveCheckpoint();updateHUD();say('SHIFT '+(n+1)+' · '+shifts[n].name.toUpperCase(),1800);spawn();lastSpawn=0;
+ phase='shift';hasSession=true;reportSummary=null;level=n;setShopStyle();elapsed=0;shiftOrders=plan(activeShift(),rating,n);lastSpawn=-99999;spawned=0;stats={served:0,missed:0,quick:0,burns:0,waste:0,revenue:0,serviceTime:0,ingredients:0,staffUsed:new Set()};drinkQueue=0;drinkDue=0;staffNext={};customers=[];tickets=[];floor.innerHTML='';renderTickets();for(const s of Object.values(stations))resetStation(s);tutorialActive=tut;tutorialStep=0;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');$('.hint').classList.remove('hide');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.add('hidden');$('#menu').classList.add('hidden');reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();for(const d of staffDefs)if(usingStaff(d.kind))stats.staffUsed.add(d.kind);Object.values(stations).forEach(drawStation);drawDrink();updateHUD();say(bonusMode?'BONUS · NIGHT RUSH!':'SHIFT '+(n+1)+' · '+activeShift().name.toUpperCase(),1800);spawn();lastSpawn=0;saveSnapshot();
  if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
 }
 function finishShift(){
- const sh=shifts[level];toast.classList.remove('show');reportOpen=true;paused=true;$('#app').classList.add('paused');const success=stats.served/sh.orders.length,shiftRating=Math.max(0,Math.min(5,5*success-.35*stats.burns)),bonus=success>=.9&&shiftRating>=4.5?Math.round(stats.revenue*.25)+10:success>=.75&&shiftRating>=3.5?Math.round(stats.revenue*.1):0;
- money+=bonus;$('#reportKicker').textContent='SHIFT '+(level+1)+' OF '+shifts.length+' · COMPLETE';$('#reportTitle').textContent=sh.name;$('#reportStars').textContent='★'.repeat(Math.round(shiftRating))+'☆'.repeat(5-Math.round(shiftRating))+'  '+shiftRating.toFixed(1);
- const cells=[['Served',stats.served+'/'+sh.orders.length],['Walkouts',stats.missed],['Quick orders',stats.quick],['Burnt batches',stats.burns],['Avg service',stats.served?Math.round(stats.serviceTime/stats.served/1000)+'s':'—'],['Wasted portions',stats.waste],['Shift takings','$'+stats.revenue],['Shop rating',rating.toFixed(1)+' ★']];
- $('#reportStats').innerHTML=cells.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');$('#reportBonus').textContent=bonus?'GREAT SERVICE BONUS  +$'+bonus:'No service bonus this shift · aim for 4.5 stars';
- $('#nextShift').textContent=level===shifts.length-1?'FINISH CAMPAIGN ✓':'NEXT: '+shifts[level+1].name.toUpperCase()+' →';updateHUD();updateUpgradeUI();saveCheckpoint(level+1);$('#shiftReport').classList.remove('hidden');tone(660,.12,'sine');setTimeout(()=>tone(880,.15,'sine'),130)
+ const sh=activeShift();toast.classList.remove('show');phase='report';reportOpen=true;paused=true;$('#app').classList.add('paused');
+ for(const s of Object.values(stations)){if(!['lifting','fire'].includes(s.state))stats.waste+=s.qty}
+ const wages=bonusMode?0:staffDefs.filter(d=>stats.staffUsed.has(d.kind)).reduce((n,d)=>n+d.wage,0);
+ const success=stats.served/shiftOrders.length,shiftRating=Math.max(0,Math.min(5,5*success-.35*stats.burns)),bonus=bonusMode?0:success>=.9&&shiftRating>=4.5?Math.round(stats.revenue*.25)+10:success>=.75&&shiftRating>=3.5?Math.round(stats.revenue*.1):0;
+ const overhead=bonusMode?0:({original:6,cafe:12,premium:22}[businessPath]||0),cost=stats.ingredients+wages+overhead,profit=stats.revenue+bonus-cost;money=Math.max(0,money+bonus-cost);
+ bonusAvailable=!bonusMode&&(level+1)%3===0&&rating>=4.3&&shiftRating>=4.5&&level<17;
+ reportSummary={shiftRating,bonus,wages,overhead,cost,profit};renderReport();saveSnapshot();tone(660,.12,'sine');setTimeout(()=>tone(880,.15,'sine'),130)
 }
-$('#nextShift').onclick=()=>{if(!reportOpen)return;if(level+1<shifts.length)beginShift(level+1);else{$('#shiftReport').classList.add('hidden');$('#gameOverStats').innerHTML='Summer shifts complete!<br>Customers served: <b>'+totalServed+'</b><br>Cash left: <b>$'+money+'</b><br>Final rating: <b>'+rating.toFixed(1)+' ★</b>';$('#gameOver h1').textContent='SUMMER COMPLETE';$('#gameOver').classList.remove('hidden');gameStarted=false}};
+function renderReport(){
+ const sh=activeShift(),{shiftRating,bonus,wages,overhead,cost,profit}=reportSummary;
+ $('#reportKicker').textContent=bonusMode?'BONUS ROUND · COMPLETE':'SHIFT '+(level+1)+' OF 18 · COMPLETE';$('#reportTitle').textContent=sh.name;$('#reportStars').textContent='★'.repeat(Math.round(shiftRating))+'☆'.repeat(5-Math.round(shiftRating))+'  '+shiftRating.toFixed(1);
+ const cells=[['Served',stats.served+'/'+shiftOrders.length],['Walkouts',stats.missed],['Quick orders',stats.quick],['Burnt batches',stats.burns],['Avg service',stats.served?Math.round(stats.serviceTime/stats.served/1000)+'s':'—'],['Wasted portions',stats.waste],['Shift takings','$'+stats.revenue],['Shop rating',rating.toFixed(1)+' ★'],['Operating costs','−$'+cost],['Shift profit',(profit<0?'−$':'$')+Math.abs(profit)]];
+ $('#reportStats').innerHTML=cells.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join('');const next=shifts[level+1];let msg=bonusMode?'NIGHT RUSH TAKINGS +$'+stats.revenue+' · REPUTATION SAFE':bonus?'GREAT SERVICE BONUS  +$'+bonus:'No service bonus this shift · aim for 4.5 stars';if(!bonusMode&&next)msg+=' · NEXT SHIFT FORECAST '+forecast(next,rating,level+1);$('#reportBonus').textContent=msg;$('#reportCosts').textContent='Food $'+stats.ingredients+' · Wages $'+wages+' · Overheads $'+overhead;
+ $('#nightShift').classList.toggle('hidden',!bonusAvailable);$('#nextShift').textContent=level===17?'FINISH CAMPAIGN ✓':level===5&&!businessPath?'CHOOSE YOUR BUSINESS →':'NEXT: '+(next?.name.toUpperCase()||'NEXT SHIFT')+' →';selectTab('report','equipment');updateHUD();updateUpgradeUI();$('#menu').classList.add('hidden');$('#shiftReport').classList.remove('hidden')
+}
+$('#nightShift').onclick=()=>{if(!reportOpen||!bonusAvailable)return;bonusAvailable=false;bonusMode=true;
+ bonusDef={name:'Midnight munchies',short:'NIGHT RUSH',day:'BONUS',start:1260,end:1380,interval:3400,patience:36000,orders:[order(2,1),order(1,0,2,1),order(2,0,0,2),order(0,2,1),order(2,1,1),order(1,0,2,2),order(3,2,0,1),order(2,0,2,1)]};
+ beginShift(level)
+};
+$('#nextShift').onclick=()=>{if(!reportOpen)return;bonusMode=false;bonusAvailable=false;
+ if(level===5&&!businessPath){openGrowth();return}if(level<17){beginShift(level+1);return}
+ showComplete()
+};
+function showComplete(){phase='complete';hasSession=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#gameOverStats').innerHTML='Your coastal business is thriving!<br>Customers served: <b>'+totalServed+'</b><br>Cash left: <b>$'+money+'</b><br>Final rating: <b>'+rating.toFixed(1)+' ★</b>';$('#gameOver h1').textContent='BUSINESS BUILT';$('#gameOver').classList.remove('hidden');gameStarted=false;saveSnapshot()
+}
 $('#reportMenu').onclick=()=>location.reload();$('#restartGame').onclick=()=>location.reload();
-$('#startGame').onclick=()=>{money=0;rating=3.5;totalServed=0;id=0;for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
-$('#continueGame').onclick=()=>{restore();beginShift(level,level===0)};
+$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;rating=3.5;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
+function resumeStore(){
+ restore();hasSession=true;
+ if(saveData.version!==2){if(level===6&&!businessPath)openGrowth();else beginShift(level,level===0);return}
+ bonusMode=!!saveData.bonusMode;bonusDef=saveData.bonusDef||null;bonusAvailable=!!saveData.bonusAvailable;
+ if(saveData.phase==='growth'){openGrowth();return}
+ if(saveData.phase==='complete'){showComplete();return}
+ if(!Array.isArray(saveData.shiftOrders)||!saveData.shiftOrders.length||!saveData.stats||!['shift','report'].includes(saveData.phase)){beginShift(Math.min(level,shifts.length-1),level===0);return}
+ phase=saveData.phase;elapsed=Number(saveData.elapsed)||0;spawned=Number(saveData.spawned)||0;lastSpawn=Number(saveData.lastSpawn)||0;shiftOrders=saveData.shiftOrders;stats={...saveData.stats,staffUsed:new Set(saveData.stats.staffUsed||[])};reportSummary=saveData.reportSummary;
+ drinkQueue=clamp(saveData.drinkQueue,0,3);drinkDue=Number(saveData.drinkDue)||0;$('#drink').dataset.owner=saveData.drinkOwner||'1';staffNext=saveData.staffNext||{};tutorialActive=!!saveData.tutorialActive;tutorialStep=clamp(saveData.tutorialStep,0,4);tutorialCustomer=null;
+ setShopStyle();$('#menu').classList.add('hidden');floor.innerHTML='';customers=[];tickets=[];
+ if(phase==='report'&&reportSummary){reportOpen=true;paused=true;gameStarted=true;$('#app').classList.add('paused');renderReport();saveSnapshot();return}
+ for(const data of saveData.customers||[]){
+  const c={...data};if(!roles.some(r=>r[0]===c.person?.[0]))c.person=roles[0];makeCustomer(c);place(c,c.x,c.y);customers.push(c);
+  if(c.stage==='enter')route(c,c.path||[],()=>arriveCounter(c));else if(c.stage==='exit')route(c,c.path||[],()=>arriveExit(c));else if(c.stage==='waiting'&&!c.seated)route(c,c.path||[],()=>arriveWaiting(c));
+ }
+ for(const info of saveData.tickets||[]){const c=customers.find(c=>c.id===info.customerId&&c.stage==='waiting');if(!c)continue;const t={id:info.id,customer:c,need:info.need,done:info.done,readyAt:info.readyAt};tickets.push(t);if(c.table&&isReady(t)){c.el.classList.add('meal-ready');c.el.querySelector('.order-bubble').textContent='✓'}}
+ for(const [key,s] of Object.entries(stations)){const st=saveData.stationState?.[key];if(st&&['idle','cooking','ready','burn','fire','lifting'].includes(st.state))Object.assign(s,st);else resetStation(s);drawStation(s)}
+ tutorialCustomer=customers.find(c=>c.id===saveData.tutorialCustomer)||null;if(tutorialActive&&tutorialCustomer)showTutorialStep(tutorialStep);else $('#tutorial').classList.add('hidden');
+ $('.hint').classList.toggle('hide',tickets.length>0||spawned>1);renderTickets();drawDrink();reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();updateHUD();updateUpgradeUI();saveSnapshot();if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
+}
+$('#continueGame').onclick=()=>{try{resumeStore()}catch(e){console.warn('Saved store could not be restored',e);say('SAVE COULD NOT BE RESTORED');}};
 $('#soundToggle').onclick=()=>{soundOn=!soundOn;$('#soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)tone(660)};
 function loop(now){
  if(!gameStarted){frameRunning=false;return}if(paused){lastFrame=now;requestAnimationFrame(loop);return}
- const dt=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;elapsed+=dt;const sh=shifts[level];
- if(!tutorialActive&&elapsed-lastSpawn>=sh.interval&&spawn())lastSpawn=elapsed;
+ const dt=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;elapsed+=dt;const sh=activeShift();
+ const interval=bonusMode?sh.interval:Math.max(2900,sh.interval*(1.24-rating*.09));if(!tutorialActive&&elapsed-lastSpawn>=interval&&spawn())lastSpawn=elapsed;
  for(const c of customers.slice()){
   advance(c,dt);if(!['counter','waiting'].includes(c.stage))continue;
   let age=elapsed-(c.stage==='counter'?c.born:c.taken),limit=c.stage==='counter'?Math.max(23000,sh.patience*.6):c.patience,ratio= tutorialActive&&c===tutorialCustomer?0:age/limit;
   const mood=c.el.querySelector('.mood');mood.style.setProperty('--patience',Math.max(0,100-ratio*100)+'%');mood.className='mood '+(ratio>.82?'red':ratio>.6?'orange':ratio>.38?'yellow':'green');c.el.classList.toggle('angry',ratio>.75);
   const docket=ticketsEl.querySelector('.ticket[data-id="'+c.id+'"] .ticket-patience i');if(docket){docket.style.width=Math.max(0,100-ratio*100)+'%';docket.style.background=ratio>.75?'#cf593d':ratio>.45?'#d9a438':'#68ac65'}
-  if(ratio>=1){rating=Math.max(0,rating-.25);stats.missed++;tickets=tickets.filter(t=>t.customer!==c);renderTickets();exit(c);say('CUSTOMER LEFT · BAD REVIEW ★↓',1200);tone(150,.1,'sawtooth')}
+  if(ratio>=1){if(!bonusMode)rating=Math.max(0,rating-.25);stats.missed++;tickets=tickets.filter(t=>t.customer!==c);renderTickets();exit(c);say(bonusMode?'CUSTOMER LEFT · BONUS ONLY':'CUSTOMER LEFT · BAD REVIEW ★↓',1200);tone(150,.1,'sawtooth')}
  }
  for(const s of Object.values(stations)){const c=cfg[s.kind];if(s.state==='lifting'&&elapsed>=s.liftAt)resetStation(s);
   else if(s.state==='cooking'){s.el.querySelector('.bar i').style.width=Math.min(100,100*(elapsed-s.started)/(s.readyAt-s.started))+'%';if(elapsed>=s.readyAt){s.state='ready';drawStation(s);tone(900,.06);if(tutorialActive&&s.kind==='chips'&&tutorialStep===3){tutorialStep=4;showTutorialStep(4)}}}
-  else if(s.state==='ready'&&!tutorialActive&&elapsed>s.readyAt+c.green){s.state='burn';drawStation(s);tone(220,.09,'sawtooth')}
-  else if(s.state==='burn'&&elapsed>s.readyAt+c.green+c.burn){s.state='fire';stats.waste+=s.qty;rating=Math.max(0,rating-.16);drawStation(s);say('FIRE! TAP THE STATION',1400);tone(100,.2,'sawtooth')}
+  else if(s.state==='ready'&&!tutorialActive&&elapsed>s.readyAt+c.green){s.state='burn';stats.burns++;drawStation(s);tone(220,.09,'sawtooth')}
+  else if(s.state==='burn'&&elapsed>s.readyAt+c.green+c.burn){s.state='fire';stats.waste+=s.qty;if(!bonusMode)rating=Math.max(0,rating-.16);drawStation(s);say('FIRE! TAP THE STATION',1400);tone(100,.2,'sawtooth')}
  }
- updateHUD();if(spawned===sh.orders.length&&stats.served+stats.missed===sh.orders.length&&!customers.length){finishShift()}
+ // Employees take real open orders, never cook unnecessary food.
+ finishDrink();if(drinkQueue)drawDrink();
+ if(!tutorialActive&&!bonusMode){for(const d of staffDefs){const k=d.kind;if(!usingStaff(k))continue;
+  stats.staffUsed.add(k);if(elapsed<(staffNext[k]||0))continue;staffNext[k]=elapsed+750;
+  if(k==='drink'){if(pending(k)>drinkQueue)pourDrink(true)}
+  else if(k==='waiter'){const t=tickets.find(t=>t.customer.table&&t.customer.seated&&t.readyAt!=null&&elapsed-t.readyAt>=1800);if(t)deliverTable(t.customer,false)}
+  else{const s=stations[k];if(s.state==='fire')stationTap(s,true);else if(['ready','burn'].includes(s.state))collect(s,true);else if(s.state==='idle'&&pending(k)>0){const need=Math.min(cfg[k].cap,pending(k));for(let i=s.qty;i<need;i++)stationTap(s,true);if(s.qty)startStation(s,true)}}
+ }}
+ updateHUD();if(now-savedAt>=1000)saveSnapshot();if(spawned===shiftOrders.length&&stats.served+stats.missed===shiftOrders.length&&!customers.length){finishShift()}
  requestAnimationFrame(loop)
 }
-Object.values(stations).forEach(drawStation);updateHUD();updateUpgradeUI();
+Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();

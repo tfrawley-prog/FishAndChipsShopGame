@@ -1,0 +1,26 @@
+# Saltwater General Store — game and product direction
+
+The core is a hand-illustrated coastal Australian shop, summer 1997. Keep the original tap / load / swipe down / swipe up / serve interaction and warm, slightly nostalgic art. Growth is a reward for effective decisions and satisfying play, never a requirement to grind or pay.
+
+## Playable today (V0.9)
+- Six opening shifts with 36 additional authored branch scenarios (18 shifts per business campaign). Reputation drives customer demand and arrivals.
+- Shop cash, food costs, wages, overheads, profit, equipment investment, and mastery-based hiring; staff currently handle drinks, fryers, the grill, and table service once unlocked.
+- Restaurant and café branches introduce table delivery, different menu demand, prices, patience and overheads. The Original path focuses on throughput and bulk takeaway. The branch selection art is aspirational; all three still use the original interior footprint in this build.
+- Optional high-rating Midnight Munchies bonus rounds. Earn real game cash for investment without risking reputation.
+- Early expansion permit: an earned-cash shortcut to the business crossroads. The original route remains fully playable without purchasing anything.
+- Auto-save one active store locally with exact running shift state, decision screen, report and completed campaign. The New Store action explicitly confirms a reset.
+
+## Next chapter: more places, new hands-on roles
+1. **Original** — an iconic, bustling local cornerstone. Upgrade shop fit-out, a takeaway hatch, second fryer bank, large local and tourist group orders. Lower overhead and higher volume.
+2. **Beach café** — outdoor patio, bakery/coffee machine, breakfasts, table reservations and waiters. Moderate overhead, increased variety and table turns.
+3. **Seafood house** — expanded premises, premium menus, guest bookings, parking/valet, high standards, larger operating costs and higher average tickets.
+4. Build role mastery as a player. Once competent, hire and train a worker for that task, or retain manual control for lower running costs and higher speed. New jobs should introduce genuinely different, short tactile interactions. A valet chapter could use a top-down parking bay with simple drag/swipe controls and optional hire after mastery.
+5. Create actual distinct venue backgrounds and navigation, upgrades that visibly change the equipment/space, themed events, and a final long-term prestige loop that preserves the player's chosen identity. Add authored episodes in batches; do not merely inflate a random order counter.
+
+## App launch & optional purchases
+- Free, full starter experience. Optional transparent A$2–3 starter capital/acceleration pack, cosmetics, and larger content expansions. All routes and basic advancement earnable through ordinary play. No forced ad watching, purchasable reputation, random paid rewards, or deliberately frustrating timers.
+- A later chapter jump pack should clearly preview what it unlocks, include appropriate starter equipment and a quick orientation to the new role; preserve the player's option to play earlier chapters. Do not charge for stages that do not exist.
+- The present GitHub Pages prototype is local-only, so **no real-money buy button or mock checkout**. When packaging on iOS, implement StoreKit in-app purchases, durable transaction/entitlement handling, restore purchases where applicable, actual price localization, testing in sandbox/TestFlight, clear privacy and app review metadata. Native persistent save storage first; optionally add iCloud sync after verifying conflicts and backups.
+- Validate with 20–30 external players on real iPhones. Track tutorial completion, repeat sessions, time to first upgrade, abandonment, chosen paths, satisfaction, and voluntary purchase interest before setting prices. Iterate the first 10 minutes before building dozens of new venues.
+
+Original storefront, café and seafood house concept cards: built-in image generation inspired by the project's supplied shop illustration, saved as `assets/art-v09/venue-original.webp`, `venue-cafe.webp`, and `venue-premium.webp`. These are in-game concept cards, not completed venue interiors.

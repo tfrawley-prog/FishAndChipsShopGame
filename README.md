@@ -20,3 +20,13 @@ Art in `assets/art-v07/` includes player-supplied illustrations and newly create
 
 ## V0.8 — Summer Shifts
 Six authored shifts progress from quiet opening to Saturday beach rush. Click a customer at the bench to take a docket, tap to load and swipe down/up to cook and serve. Customers navigate the illustrated floor on waypoints with footstep animation and walk out after service. Each completed shift shows service stats, rating-based cash bonuses and equipment upgrades. Mid-shift upgrades pause all simulated time. The next shift checkpoint is stored locally on the device; opening a new game starts a fresh campaign.
+
+## V0.9 — Your Coastal Business
+- Reputation determines the forecast customer count and arrival pace. Lower ratings mean fewer potential sales and an easier opportunity to recover.
+- Six opening shifts, then a choice of three businesses with twelve distinct shifts each (42 authored shift scenarios in total, 18 per campaign). Original shop focuses on takeaway volume, café and seafood house introduce optional dine-in table service and differing prices/patience.
+- Earn staff mastery by doing jobs yourself before hiring helpers; staff cost cash to hire, wages per shift, and work slightly slower. Staff limits expand with your business. Equipment now supports six tiers.
+- Earn optional Night Rush bonus rounds from good shift ratings; higher takings, faster customers, no reputation penalty. An earned-cash expansion permit can unlock the branch early.
+- Kitchen controls retain tap/load and swipe/down/up, now with tactile feedback, clearer status lights and visible queued drink pouring. Added growth map, saved staff/business progress and legacy checkpoint migration.
+- All currency is fictional in-game cash. Real payments, account-backed entitlements, additional venues and valet gameplay are future features; not simulated as real purchases.
+- Store resumes from an automatic per-second on-device save: customers, exact active cooking times, dockets, money, staff, route, bonus rounds and results. Closing/reloading pauses simulation rather than running the shop in the background. New Store explicitly confirms replacement. V0.8 between-shift saves migrate on Continue.
+- During a shift, the wallet reserves accrued ingredient costs, wages and overhead so equipment buyers cannot spend those liabilities.

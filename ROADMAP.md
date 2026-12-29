@@ -24,3 +24,4 @@ The core is a hand-illustrated coastal Australian shop, summer 1997. Keep the or
 - Validate with 20–30 external players on real iPhones. Track tutorial completion, repeat sessions, time to first upgrade, abandonment, chosen paths, satisfaction, and voluntary purchase interest before setting prices. Iterate the first 10 minutes before building dozens of new venues.
 
 Original storefront, café and seafood house concept cards: built-in image generation inspired by the project's supplied shop illustration, saved as `assets/art-v09/venue-original.webp`, `venue-cafe.webp`, and `venue-premium.webp`. These are in-game concept cards, not completed venue interiors.
+- V0.9.1 introduces earnable Coastal Icon (6★) and Saltwater Legend (7★). These are fictional excellence awards above ordinary customer reviews; no paid purchase awards reputation directly. Better equipment, service and premises improve the player's ability to earn them.

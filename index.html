@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9</title>
-<link rel="stylesheet" href="style.css?v=09">
+<title>Saltwater General Store · V0.9.1</title>
+<link rel="stylesheet" href="style.css?v=091">
 </head>
 <body>
 <div id="app">
@@ -26,7 +26,7 @@
         <div><img src="assets/art-v09/venue-cafe.webp" alt=""><b>BEACH CAFÉ</b><small>Neighbourhood favourite</small></div>
         <div><img src="assets/art-v09/venue-premium.webp" alt=""><b>SEAFOOD HOUSE</b><small>Fine dining</small></div>
       </div>
-      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9 · YOUR COASTAL BUSINESS</small></div>
+      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.1 · YOUR COASTAL BUSINESS</small></div>
     </div>
   </div>
 
@@ -56,7 +56,7 @@
       <h2 id="reportTitle">Opening shift</h2>
       <div id="reportStars" class="report-stars"></div>
       <div id="reportStats" class="report-stats"></div>
-      <div id="reportBonus" class="bonus"></div><div id="reportCosts" class="report-costs"></div>
+      <div id="reportBonus" class="bonus"></div><div id="reportCosts" class="report-costs"></div><div id="prestigeReport" class="prestige-report hidden"></div>
       <div class="wallet">AVAILABLE CASH <b id="reportCash">$0</b></div>
       <div class="manager-tabs" data-tabs="report"><button data-tab="equipment" class="selected">EQUIPMENT</button><button data-tab="staff">STAFF</button><button data-tab="growth">GROWTH</button></div>
       <div id="reportUpgrades"></div><div id="reportStaff" class="hidden"></div><div id="reportGrowth" class="hidden"></div>
@@ -76,7 +76,7 @@
   <header>
     <div class="hud-brand"><img src="assets/art-v07/logo.webp" alt="Saltwater"></div>
     <div class="hud-box"><span class="hud-label">CASH</span><b class="cash">$<span id="money">0</span></b></div>
-    <div class="hud-box"><span class="hud-label">RATING</span><b class="rating"><img src="assets/art-v07/star.webp" alt=""> <span id="rating">3.5</span></b></div>
+    <div class="hud-box"><span class="hud-label" id="ratingLabel">RATING</span><b class="rating"><img src="assets/art-v07/star.webp" alt=""> <span id="rating">3.5</span></b></div>
     <div class="hud-box"><span class="hud-label" id="shiftLabel">SHIFT 1</span><b id="clock">9:00</b></div>
   </header>
 
@@ -122,7 +122,7 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=09"></script>
-<script src="game.js?v=09"></script>
+<script src="growth.js?v=091"></script>
+<script src="game.js?v=091"></script>
 </body>
 </html>

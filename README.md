@@ -30,3 +30,6 @@ Six authored shifts progress from quiet opening to Saturday beach rush. Click a 
 - All currency is fictional in-game cash. Real payments, account-backed entitlements, additional venues and valet gameplay are future features; not simulated as real purchases.
 - Store resumes from an automatic per-second on-device save: customers, exact active cooking times, dockets, money, staff, route, bonus rounds and results. Closing/reloading pauses simulation rather than running the shop in the background. New Store explicitly confirms replacement. V0.8 between-shift saves migrate on Continue.
 - During a shift, the wallet reserves accrued ingredient costs, wages and overhead so equipment buyers cannot spend those liabilities.
+
+## V0.9.1 — Coastal excellence
+Five stars is excellent service. After choosing a business path, earn six-star Coastal Icon status by completing three consecutive exceptional profitable shifts, then seven-star Saltwater Legend status with four more. Service, speed, food quality, waste and reputation all count; a poor shift can cost you an award. Elite reputation increases potential footfall and arrival pace. Prestige and progress save with the store; bonus rounds never progress or damage the award. No purchase can unlock an award.

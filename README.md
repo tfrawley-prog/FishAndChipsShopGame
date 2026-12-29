@@ -39,3 +39,11 @@ Five stars is excellent service. After choosing a business path, earn six-star C
 - Ingredient cost appears on every station and deducted cash. Fresh excess portions go to the local shelter without revenue; burnt/unfinished food is discarded. Both count against efficient cooking.
 - Shift results show just customers, profit, rating, cash, bonus and the next action. Detailed stats remain on demand, and staff/equipment/growth are on a separate shop management screen.
 - Order dockets now show only remaining quantities and checkmarks, with one patience bar, and feedback no longer sits over the dockets.
+
+## V0.9.3 — Tester shop and renovation framework
+- In Manage → Shop, simulated FREE purchases add $500, $2,500 or $10,000 of fictional cash, repeatable up to the normal wallet limit. Upgrade packs max all kitchen stations or the building, or unlock hiring mastery (normal hire costs, staffing limits and wages still apply). No real payments or reputation grants.
+- In Manage → Kitchen, all four machines have six earnable levels; drink upgrades increase the queue capacity and speed. In Manage → Building, three earnable renovation levels increase new customers' patience and change the visible counter finishes, signage and kitchen trim. All can be purchased with normal earned cash, no test purchase required.
+- The tester chapter selector can jump directly to any of the 42 existing shift scenarios, across the three branch paths or the starter shop. A confirmed mid-shift jump settles incurred operating costs, clears unfinished orders and retains cash, upgrades and rating. No unseen or unbuilt stages are advertised as playable.
+- Exterior concept previews and original-footprint interior placeholders use the per-route/per-tier artwork manifest in `store.js`. Final drawn interiors, exterior variations, and equipment models will be developed with the owner. No new furniture is introduced until corresponding navigation can be tested.
+- Building and drink tiers persist in the existing local save; old campaigns default to original fit-out and level-one drinks without resetting existing progress.
+- **Development only:** `TEST_STORE` is explicitly enabled for this prototype. Before production distribution disable/remove mock grants and use a verified StoreKit entitlement flow; never treat local test grants as real purchases.

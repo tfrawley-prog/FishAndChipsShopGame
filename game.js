@@ -15,7 +15,7 @@ let businessPath=null,shiftOrders=shifts[0].orders.slice(),bonusMode=false,bonus
 const activeShift=()=>bonusMode?bonusDef:shifts[level]||shifts[0];
 const staffDefs=[{kind:'drink',name:'Drinks assistant',threshold:6,cost:65,wage:6,sprite:'local',detail:'Pours drinks for open dockets'},{kind:'chips',name:'Fryer cook',threshold:12,cost:100,wage:10,sprite:'tradie',detail:'Loads, cooks and serves chips'},{kind:'fish',name:'Seafood cook',threshold:8,cost:120,wage:12,sprite:'fisherman',detail:'Handles fish batches'},{kind:'burger',name:'Grill cook',threshold:8,cost:120,wage:12,sprite:'parent',detail:'Handles burger batches'},{kind:'waiter',name:'Waiter',threshold:4,cost:160,wage:15,sprite:'business',detail:'Delivers completed table meals'}];
 const emptyMastery=()=>Object.fromEntries(staffDefs.map(d=>[d.kind,0]));
-let mastery=emptyMastery(),staff={},drinkQueue=0,drinkDue=0,staffNext={},phase='menu',hasSession=false,reportSummary=null,savedAt=0,prestige=0,excellenceStreak=0,spawnRetry=0,manageReturnToReport=false,motionOwner=null,navViewport='';
+let mastery=emptyMastery(),staff={},drinkQueue=0,drinkDue=0,staffNext={},phase='menu',hasSession=false,reportSummary=null,savedAt=0,prestige=0,excellenceStreak=0,spawnRetry=0,manageReturnToReport=false,manageReturnToComplete=false,motionOwner=null,navViewport='';
 function choosePath(path){if(!branches[path])return;businessPath=path;shifts.splice(0,shifts.length,...starterShifts,...expansionShifts(path))}
 function forecast(sh,rep,n){
  const count=sh.orders.length;if(n===0)return count;
@@ -26,7 +26,7 @@ function plan(sh,rep,n){
  return Array.from({length:count},(_,i)=>({...sh.orders[i%sh.orders.length]}))
 }
 function staffCap(n=level){return n<3?0:n<6?1:n<12?2:3}
-function usingStaff(k){return !bonusMode&&!tutorialActive&&staffCap()>0&&!!staff[k]?.enabled}
+function usingStaff(k){return phase==='shift'&&!bonusMode&&!tutorialActive&&staffCap()>0&&!!staff[k]?.enabled}
 function accruedCosts(){return phase==='shift'?((stats.ingredients||0)+(bonusMode?0:staffDefs.filter(d=>stats.staffUsed?.has(d.kind)).reduce((n,d)=>n+d.wage,0))+ (bonusMode?0:({original:6,cafe:12,premium:22}[businessPath]||0))):0}
 function availableCash(){return Math.max(0,money-accruedCosts())}
 function pending(k){return tickets.reduce((sum,t)=>sum+Math.max(0,(t.need[k]||0)-(t.done[k]||0)),0)}
@@ -47,7 +47,7 @@ function saveSnapshot(){
  if(!hasSession||phase==='menu')return;
  try{
   const customerData=customers.map(c=>({id:c.id,stage:c.stage,person:c.person,order:c.order,patience:c.patience,table:c.table,orderIndex:c.orderIndex,path:c.path,slot:c.slot,born:c.born,taken:c.taken,seated:c.seated,target:c.target,angrySeen:c.angrySeen,bumpSeen:c.bumpSeen,offstage:c.offstage,x:c.x,y:c.y,face:c.el.style.getPropertyValue('--face')}));
-  const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
+  const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
    elapsed,spawned,lastSpawn,shiftOrders,bonusMode,bonusDef,bonusAvailable,reportSummary,stats:{...stats,staffUsed:[...(stats.staffUsed||[])]},drinkQueue,drinkDue,drinkOwner:$('#drink').dataset.owner,staffNext,
    tutorialActive,tutorialStep,tutorialCustomer:tutorialCustomer?.id??null,customers:customerData,tickets:tickets.map(t=>({id:t.id,customerId:t.customer.id,need:t.need,done:t.done,readyAt:t.readyAt})),stationState:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,{qty:s.qty,state:s.state,started:s.started,readyAt:s.readyAt,liftAt:s.liftAt,owner:s.owner}]))};
   localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();
@@ -59,8 +59,9 @@ document.addEventListener('click',()=>{if(hasSession)queueMicrotask(saveSnapshot
 document.addEventListener('pointerup',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
 function restore(){if(!saveData)return;money=Math.floor(clamp(saveData.money,0,99999999));prestige=Math.floor(clamp(saveData.prestige,0,2));excellenceStreak=Math.floor(clamp(saveData.excellenceStreak,0,4));rating=clamp(saveData.rating,0,5+prestige,3.5);totalServed=Math.floor(clamp(saveData.totalServed,0,9999999));id=Math.floor(clamp(saveData.id,0,9999999));level=saveData.level;
  if(branches[saveData.businessPath])choosePath(saveData.businessPath);
+ buildingTier=Math.floor(clamp(saveData.buildingTier,0,renovations.length-1));drinkLevel=Math.floor(clamp(saveData.drinkLevel,1,drinksDef.cap.length));updateVenueArt();
  for(const d of staffDefs){mastery[d.kind]=Math.floor(clamp(saveData.mastery?.[d.kind],0,999999));if(saveData.staff?.[d.kind]?.hired)staff[d.kind]={hired:true,enabled:!!saveData.staff[d.kind].enabled}}
- let active=0;for(const d of staffDefs)if(staff[d.kind]?.enabled&&++active>staffCap(level))staff[d.kind].enabled=false;
+ let active=0;for(const d of staffDefs)if(staff[d.kind]?.enabled&&++active>staffCap(saveData.phase==='report'?Math.min(17,level+1):level))staff[d.kind].enabled=false;
  for(const d of defs){let l=Math.floor(clamp(saveData.equipment?.[d.kind],1,d.cap.length));Object.assign(cfg[d.kind],{level:l,cap:d.cap[l-1],cook:d.cook[l-1]})}}
 let audioCtx;
 function tone(freq=440,dur=.06,type='square',vol=.035){if(!soundOn)return;try{audioCtx ||= new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.value=vol;o.connect(g);g.connect(audioCtx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+dur);o.stop(audioCtx.currentTime+dur)}catch{}}
@@ -146,7 +147,7 @@ function moveCrowd(dt){
 function spawn(){
  const sh=activeShift();if(spawned>=shiftOrders.length||elapsed<spawnRetry||customers.some(c=>['enter','counter'].includes(c.stage)||c.arrive)||customers.filter(c=>c.stage!=='exit').length>=maxOnFloor())return false;
  const i=spawned,p=roles[(i+level*3)%Math.min(roles.length,8+level*2)];
- const c={id:id+1,stage:'enter',person:p,order:{...shiftOrders[i]},patience:sh.patience,table:false,orderIndex:i,path:[],slot:-1,born:elapsed};
+ const c={id:id+1,stage:'enter',person:p,order:{...shiftOrders[i]},patience:Math.round(sh.patience*(1+(bonusMode?0:renovations[buildingTier].patience))),table:false,orderIndex:i,path:[],slot:-1,born:elapsed};
  makeCustomer(c);place(c,...door);
  const path=navigation.free(c,...door)?navigation.path(c,counter):null;
  if(!path){c.el.remove();spawnRetry=elapsed+320;return false}
@@ -215,7 +216,7 @@ function collect(s,auto=false){if(!allowed(s,auto))return;if(!['ready','burn'].i
  const burned=s.state==='burn',qty=s.qty;if(burned){stats.waste+=qty;if(!bonusMode)rating=Math.max(0,rating-.10);say('BURNT BATCH — BINNED');tone(110,.12,'sawtooth')}else{const result=fulfill(s.kind,qty,s.owner!==false&&!auto);if(result.donated){floatStation(s.el,'♥ '+result.donated+' DONATED','donation');say('FRESH EXTRAS TO LOCAL SHELTER',1100)}buzz(45);tone(780,.055)}
  s.state='lifting';s.liftAt=elapsed+380;drawStation(s);pulse(s.el)}
 function resetStation(s){Object.assign(s,{qty:0,state:'idle',started:0,readyAt:0,owner:true});drawStation(s)}
-function drawStation(s){s.el.dataset.state=s.state;s.el.dataset.qty=s.qty;for(const state of ['idle','cooking','ready','burn','fire','lifting'])s.el.classList.toggle(state,state===s.state);s.el.classList.toggle('staffed',usingStaff(s.kind));const food=s.el.querySelector('.station-food'),src=art+'food-'+s.kind+'-'+(['ready','burn','fire','lifting'].includes(s.state)?'cooked':'raw')+'.webp';if(!food.getAttribute('src')||food.getAttribute('src')!==src)food.src=src;
+function drawStation(s){s.el.dataset.state=s.state;s.el.dataset.qty=s.qty;s.el.dataset.level=String(cfg[s.kind].level);for(const state of ['idle','cooking','ready','burn','fire','lifting'])s.el.classList.toggle(state,state===s.state);s.el.classList.toggle('staffed',usingStaff(s.kind));const food=s.el.querySelector('.station-food'),src=art+'food-'+s.kind+'-'+(['ready','burn','fire','lifting'].includes(s.state)?'cooked':'raw')+'.webp';if(!food.getAttribute('src')||food.getAttribute('src')!==src)food.src=src;
  const strong=s.el.querySelector('strong'),small=s.el.querySelector('small'),bar=s.el.querySelector('.bar i');strong.textContent=s.qty+'/'+cfg[s.kind].cap;
  const labels={idle:s.qty?'LOADED · SWIPE ↓':'TAP TO LOAD',cooking:'COOKING',ready:'READY · SWIPE ↑',burn:'BURNING! SWIPE ↑',fire:'FIRE — TAP!',lifting:'SENDING…'};small.textContent=usingStaff(s.kind)?'STAFF · '+s.state.toUpperCase():labels[s.state];if(s.state==='idle')bar.style.width='0';if(['ready','burn','lifting'].includes(s.state))bar.style.width='100%'}
 for(const s of Object.values(stations)){let pointer=null,sy=null;
@@ -224,12 +225,12 @@ for(const s of Object.values(stations)){let pointer=null,sy=null;
  s.el.addEventListener('pointercancel',cancel);s.el.addEventListener('lostpointercapture',cancel);
  s.el.addEventListener('pointerup',e=>{if(e.pointerId!==pointer||sy===null)return;const dy=e.clientY-sy;cancel(e);if(dy>28)startStation(s);else if(dy<-28)collect(s);else stationTap(s)});
  s.el.addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowDown'){e.preventDefault();startStation(s)}else if(e.key==='ArrowUp'){e.preventDefault();collect(s)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();s.state==='fire'?stationTap(s):s.state==='idle'?stationTap(s):collect(s)}})}
-function drawDrink(){const el=$('#drink');el.classList.toggle('staffed',usingStaff('drink'));el.classList.toggle('pouring',drinkQueue>0);$('#drinkCount').textContent=drinkQueue?String(drinkQueue):'READY';$('#drinkAction').textContent=usingStaff('drink')?'STAFF · AUTO':drinkQueue?'POURING…':'TAP TO POUR';el.querySelector('.drink-bar i').style.width=drinkQueue?Math.max(0,Math.min(100,100*(1-(drinkDue-elapsed)/500)))+'%':'0%'}
+function drawDrink(){const el=$('#drink');el.dataset.level=String(drinkLevel);el.classList.toggle('staffed',usingStaff('drink'));el.classList.toggle('pouring',drinkQueue>0);$('#drinkCount').textContent=drinkQueue?String(drinkQueue):'READY';$('#drinkAction').textContent=usingStaff('drink')?'STAFF · AUTO':drinkQueue?'POURING…':'TAP TO POUR';el.querySelector('.drink-bar i').style.width=drinkQueue?Math.max(0,Math.min(100,100*(1-(drinkDue-elapsed)/drinkTime())))+'%':'0%'}
 function pourDrink(auto=false){if(!gameStarted||paused||tutorialActive)return;if(!auto&&usingStaff('drink')){say('STAFF ARE WORKING THIS STATION');return}if(pending('drink')<=drinkQueue){if(!auto){pulse($('#drink'),'no');say('NO DRINKS NEEDED')}return}
- if(drinkQueue>=3){if(!auto)pulse($('#drink'),'no');return}drinkQueue++;stats.ingredients++;if(!auto)floatStation($('#drink'),'−$1');if(drinkQueue===1){drinkDue=elapsed+500;$('#drink').dataset.owner=auto?'0':'1'}pulse($('#drink'));drawDrink();buzz(15);tone(600,.035)}
+ if(drinkQueue>=drinkCapacity()){if(!auto)pulse($('#drink'),'no');return}drinkQueue++;stats.ingredients++;if(!auto)floatStation($('#drink'),'−$1');if(drinkQueue===1){drinkDue=elapsed+drinkTime();$('#drink').dataset.owner=auto?'0':'1'}pulse($('#drink'));drawDrink();buzz(15);tone(600,.035)}
 $('#drink').onclick=()=>pourDrink();
-function finishDrink(){if(!drinkQueue||elapsed<drinkDue)return;let owner=$('#drink').dataset.owner!=='0';if(pending('drink')>0){fulfill('drink',1,owner);tone(760,.035);buzz(12)}drinkQueue--;drinkDue=elapsed+500;drawDrink()}
-function upgradeRows(box){box.innerHTML='';for(const d of defs){let c=cfg[d.kind],idx=c.level-1,max=idx>=d.cap.length-1,cost=max?0:d.cost[idx],row=document.createElement('div');row.className='upgrade-row';row.innerHTML='<img src="'+art+'equipment-'+d.kind+'.webp" alt=""><b>'+d.name+' <span class="level">LV '+c.level+'</span></b><small>'+ (max?'Fully upgraded':c.cap+' → '+d.cap[idx+1]+' portions · '+(c.cook/1000).toFixed(1)+' → '+(d.cook[idx+1]/1000).toFixed(1)+'s')+'</small><button '+(max||availableCash()<cost?'disabled':'')+'>'+(max?'MAX':'$'+cost)+'</button>';row.querySelector('button').onclick=()=>buyUpgrade(d);box.append(row)}}
+function finishDrink(){if(!drinkQueue||elapsed<drinkDue)return;let owner=$('#drink').dataset.owner!=='0';if(pending('drink')>0){fulfill('drink',1,owner);tone(760,.035);buzz(12)}drinkQueue--;drinkDue=elapsed+drinkTime();drawDrink()}
+function upgradeRows(box){box.innerHTML='';for(const d of defs){let c=cfg[d.kind],idx=c.level-1,max=idx>=d.cap.length-1,cost=max?0:d.cost[idx],row=document.createElement('div');row.className='upgrade-row';row.innerHTML='<img src="'+art+'equipment-'+d.kind+'.webp" alt=""><b>'+d.name+' <span class="level">LV '+c.level+'</span></b><small>'+ (max?'Fully upgraded':c.cap+' → '+d.cap[idx+1]+' portions · '+(c.cook/1000).toFixed(1)+' → '+(d.cook[idx+1]/1000).toFixed(1)+'s')+'</small><button '+(max||availableCash()<cost?'disabled':'')+'>'+(max?'MAX':'$'+cost)+'</button>';row.querySelector('button').onclick=()=>buyUpgrade(d);box.append(row)}drinkUpgradeRow(box)}
 function staffRows(box){
  const cap=staffCap(reportOpen?level+1:level),active=Object.values(staff).filter(s=>s.enabled).length;
  box.innerHTML='<div class="manager-note">STAFF ON SHIFT '+active+'/'+cap+'<small>Learn a job, then hire someone to help.</small></div>';
@@ -238,7 +239,7 @@ function staffRows(box){
   const hired=staff[d.kind]?.hired,enabled=staff[d.kind]?.enabled,skill=mastery[d.kind]||0,locked=!hired&&(cap===0||skill<d.threshold),row=document.createElement('div');
   row.className='upgrade-row staff-row';
   row.innerHTML='<img src="'+art+'npc-'+d.sprite+'.webp" alt=""><b>'+d.name+' <span class="level">'+(enabled?'ON SHIFT':hired?'HIRED':'')+'</span></b><small>'+'$'+d.wage+'/shift · '+d.detail+'<br>'+(hired?'Toggle when you need help':'Mastery '+Math.min(skill,d.threshold)+'/'+d.threshold+' · Hire $'+d.cost)+'</small><button '+(!hired&&(locked||availableCash()<d.cost)||hired&&!enabled&&active>=cap?'disabled':'')+'>'+(hired?(enabled?'BENCH':'ASSIGN'):locked?'LOCKED':'$'+d.cost)+'</button>';
-  row.querySelector('button').onclick=()=>{if(hired){if(!enabled&&active>=cap)return;staff[d.kind].enabled=!enabled}else{if(locked||availableCash()<d.cost)return;money-=d.cost;staff[d.kind]={hired:true,enabled:active<cap}}if(!reportOpen&&usingStaff(d.kind))stats.staffUsed.add(d.kind);if(reportOpen)saveCheckpoint(level+1);Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();pulse(row);say(hired?(staff[d.kind].enabled?'STAFF ASSIGNED':'STAFF OFF DUTY'):d.name.toUpperCase()+' HIRED')};box.append(row)
+  row.querySelector('button').onclick=()=>{if(hired){if(!enabled&&active>=cap)return;staff[d.kind].enabled=!enabled}else{if(locked||availableCash()<d.cost)return;money-=d.cost;staff[d.kind]={hired:true,enabled:active<cap}}if(!reportOpen&&usingStaff(d.kind))stats.staffUsed.add(d.kind);saveSnapshot();Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();pulse(row);say(hired?(staff[d.kind].enabled?'STAFF ASSIGNED':'STAFF OFF DUTY'):d.name.toUpperCase()+' HIRED')};box.append(row)
  }
 }
 function growthRows(box){
@@ -247,32 +248,34 @@ function growthRows(box){
 }
 function updateUpgradeUI(){
  $('#upgradeCash').textContent='$'+availableCash();$('#reportCash').textContent='$'+money;$('#reservedCosts').textContent=accruedCosts()?'$'+accruedCosts()+' reserved for accrued shift costs':'';
- upgradeRows($('#upgradeList'));upgradeRows($('#reportUpgrades'));staffRows($('#staffList'));staffRows($('#reportStaff'));growthRows($('#growthList'));growthRows($('#reportGrowth'))
+ upgradeRows($('#upgradeList'));upgradeRows($('#reportUpgrades'));staffRows($('#staffList'));staffRows($('#reportStaff'));growthRows($('#growthList'));growthRows($('#reportGrowth'));buildingRows($('#buildingList'));testStoreRows($('#testStoreList'))
 }
 function selectTab(group,tab){
- const panels=group==='manage'?['upgradeList','staffList','growthList']:['reportUpgrades','reportStaff','reportGrowth'];const tabs=['equipment','staff','growth'];
+ const panels=group==='manage'?['upgradeList','staffList','growthList','buildingList','testStoreList']:['reportUpgrades','reportStaff','reportGrowth'];const tabs=['equipment','staff','growth','building','store'];
  const base=$('[data-tabs="'+group+'"]');if(!base)return;base.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b.dataset.tab===tab));
- panels.forEach((p,i)=>$('#'+p).classList.toggle('hidden',tabs[i]!==tab))
+ panels.forEach((p,i)=>$('#'+p).classList.toggle('hidden',tabs[i]!==tab));if(group==='manage')$('.manager-content').scrollTop=0
 }
 $$('.manager-tabs button').forEach(b=>b.onclick=()=>selectTab(b.closest('.manager-tabs').dataset.tabs,b.dataset.tab));
 function openGrowth(){
  $('#upgradeOverlay').classList.add('hidden');manageReturnToReport=false;phase='growth';hasSession=true;level=6;bonusMode=false;reportOpen=false;paused=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.remove('hidden');$('#app').classList.add('paused');const box=$('#pathChoices');box.innerHTML='';
  for(const [key,b] of Object.entries(branches)){const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="assets/art-v09/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
 }
-function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=d.cap.length-1||availableCash()<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();if(reportOpen)saveCheckpoint(level+1);buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
+function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=d.cap.length-1||availableCash()<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();saveSnapshot();buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
 function openManager(fromReport=false){
- if(!gameStarted&&!reportOpen)return;manageReturnToReport=fromReport;paused=true;
- $('#closeUpgrades').textContent=fromReport?'BACK TO RESULTS':'BACK TO SHOP';$('#managerIntro').textContent=fromReport?'Spend your profit on faster service.':'Make your shop better.';
- if(fromReport)$('#shiftReport').classList.add('hidden');selectTab('manage','equipment');updateUpgradeUI();$('#upgradeOverlay').classList.remove('hidden');$('#app').classList.add('paused')
+ if(!gameStarted&&!reportOpen&&phase!=='complete')return;manageReturnToComplete=phase==='complete';manageReturnToReport=fromReport&&!manageReturnToComplete;paused=true;toast.classList.remove('show');
+ if(manageReturnToComplete)$('#gameOver').classList.add('hidden');
+ $('#closeUpgrades').textContent=manageReturnToComplete?'BACK TO RESULTS':fromReport?'BACK TO RESULTS':'BACK TO SHOP';$('#managerIntro').textContent=fromReport?'Spend your profit on faster service.':'Make your shop better.';
+ if(fromReport)$('#shiftReport').classList.add('hidden');testPath=businessPath||'starter';testShift=level;selectTab('manage','equipment');updateUpgradeUI();$('#upgradeOverlay').classList.remove('hidden');$('#app').classList.add('paused')
 }
 $('#upgradeBtn').onclick=()=>{if(gameStarted&&!reportOpen)openManager(false)};
 $('#reportManage').onclick=()=>openManager(true);
-$('#closeUpgrades').onclick=()=>{$('#upgradeOverlay').classList.add('hidden');if(manageReturnToReport){manageReturnToReport=false;renderReport();paused=true;return}paused=false;lastFrame=performance.now();$('#app').classList.remove('paused')};
+$('#completeManage').onclick=()=>openManager(false);
+$('#closeUpgrades').onclick=()=>{$('#upgradeOverlay').classList.add('hidden');if(manageReturnToComplete){manageReturnToComplete=false;showComplete();return}if(manageReturnToReport){manageReturnToReport=false;renderReport();paused=true;return}paused=false;lastFrame=performance.now();$('#app').classList.remove('paused')};
 $('#reportToggleDetails').onclick=()=>{const details=$('#reportDetails'),open=details.classList.contains('hidden');details.classList.toggle('hidden',!open);$('#reportToggleDetails').textContent=open?'HIDE SHIFT DETAILS ▴':'VIEW SHIFT DETAILS ▾';$('#reportToggleDetails').setAttribute('aria-expanded',String(open))};
 function clearTutorialTarget(){$$('.tutorial-target').forEach(x=>x.classList.remove('tutorial-target'))}
 function showTutorialStep(step){clearTutorialTarget();$('#tutorial').classList.remove('hidden');const copy=[['1 · TAKE THE ORDER','Tap the customer at the order bench.','●'],['2 · LOAD THE CHIPS','Tap the chip fryer once to load one portion.','●'],['3 · START COOKING','Swipe down on the fryer to lower the basket.','↓'],['4 · LET THEM COOK','Watch for the green ready indicator!','…'],['5 · SEND THE CHIPS','Swipe up to lift and serve the chips.','↑']][step];$('#tutorialTitle').textContent=copy[0];$('#tutorialText').textContent=copy[1];$('#tutorialGesture').textContent=copy[2];(step===0?tutorialCustomer?.el:stations.chips.el)?.classList.add('tutorial-target')}
 function setShopStyle(){
- $('#shop').dataset.shift=bonusMode?'night':String(level%6);$('#shop').dataset.path=businessPath||'starter';
+ updateVenueArt();$('#shop').dataset.shift=bonusMode?'night':String(level%6);$('#shop').dataset.path=businessPath||'starter';
  $('#counter span').textContent=businessPath?branches[businessPath].name.toUpperCase():'ORDER RAIL';
  $('#shop').classList.toggle('table-service',!bonusMode&&businessPath&&businessPath!=='original');
 }
@@ -334,10 +337,10 @@ $('#nextShift').onclick=()=>{if(!reportOpen)return;bonusMode=false;bonusAvailabl
  if(level===5&&!businessPath){openGrowth();return}if(level<17){beginShift(level+1);return}
  showComplete()
 };
-function showComplete(){phase='complete';hasSession=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#gameOverStats').innerHTML='Your coastal business is thriving!<br>Customers served: <b>'+totalServed+'</b><br>Cash left: <b>$'+money+'</b><br>Final rating: <b>'+rating.toFixed(1)+' ★</b>';$('#gameOver h1').textContent='BUSINESS BUILT';$('#gameOver').classList.remove('hidden');gameStarted=false;saveSnapshot()
+function showComplete(){phase='complete';reportOpen=false;hasSession=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#gameOverStats').innerHTML='Your coastal business is thriving!<br>Customers served: <b>'+totalServed+'</b><br>Cash left: <b>$'+money+'</b><br>Final rating: <b>'+rating.toFixed(1)+' ★</b>';$('#gameOver h1').textContent='BUSINESS BUILT';$('#gameOver').classList.remove('hidden');gameStarted=false;saveSnapshot()
 }
 $('#reportMenu').onclick=()=>location.reload();$('#restartGame').onclick=()=>location.reload();
-$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
+$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;buildingTier=0;drinkLevel=1;venuePreview='exterior';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
 function resumeStore(){
  restore();hasSession=true;
  if(saveData.version!==2){if(level===6&&!businessPath)openGrowth();else beginShift(level,level===0);return}
@@ -346,7 +349,7 @@ function resumeStore(){
  if(saveData.phase==='complete'){showComplete();return}
  if(!Array.isArray(saveData.shiftOrders)||!saveData.shiftOrders.length||!saveData.stats||!['shift','report'].includes(saveData.phase)){beginShift(Math.min(level,shifts.length-1),level===0);return}
  phase=saveData.phase;elapsed=Number(saveData.elapsed)||0;spawned=Number(saveData.spawned)||0;lastSpawn=Number(saveData.lastSpawn)||0;shiftOrders=saveData.shiftOrders;stats={donated:0,angry:0,bumps:0,...saveData.stats,staffUsed:new Set(saveData.stats.staffUsed||[])};reportSummary=saveData.reportSummary;
- drinkQueue=clamp(saveData.drinkQueue,0,3);drinkDue=Number(saveData.drinkDue)||0;$('#drink').dataset.owner=saveData.drinkOwner||'1';staffNext=saveData.staffNext||{};tutorialActive=!!saveData.tutorialActive;tutorialStep=clamp(saveData.tutorialStep,0,4);tutorialCustomer=null;
+ drinkQueue=clamp(saveData.drinkQueue,0,drinkCapacity());drinkDue=Number(saveData.drinkDue)||0;$('#drink').dataset.owner=saveData.drinkOwner||'1';staffNext=saveData.staffNext||{};tutorialActive=!!saveData.tutorialActive;tutorialStep=clamp(saveData.tutorialStep,0,4);tutorialCustomer=null;
  setShopStyle();$('#menu').classList.add('hidden');floor.innerHTML='';customers=[];tickets=[];motionOwner=null;
  if(phase==='report'&&reportSummary){reportOpen=true;paused=true;gameStarted=true;$('#app').classList.add('paused');renderReport();saveSnapshot();return}
  for(const data of saveData.customers||[]){
@@ -374,7 +377,7 @@ function loop(now){
  const interval=bonusMode?sh.interval:Math.max(2900,sh.interval*(1.24-rating*.09));if((!tutorialActive&&elapsed-lastSpawn>=interval||tutorialActive&&spawned===0)&&spawn())lastSpawn=elapsed;
  moveCrowd(dt);
  for(const c of customers.slice()){if(!['counter','waiting'].includes(c.stage))continue;
-  let age=elapsed-(c.stage==='counter'?c.born:c.taken),limit=c.stage==='counter'?Math.max(23000,sh.patience*.6):c.patience,ratio= tutorialActive&&c===tutorialCustomer?0:age/limit;
+  let age=elapsed-(c.stage==='counter'?c.born:c.taken),limit=c.stage==='counter'?Math.max(23000,c.patience*.6):c.patience,ratio= tutorialActive&&c===tutorialCustomer?0:age/limit;
   const mood=c.el.querySelector('.mood');mood.style.setProperty('--patience',Math.max(0,100-ratio*100)+'%');mood.className='mood '+(ratio>.82?'red':ratio>.6?'orange':ratio>.38?'yellow':'green');c.el.classList.toggle('angry',ratio>.75);if(ratio>.75&&!c.angrySeen){c.angrySeen=true;if(!bonusMode){rating=Math.max(0,rating-.045);stats.angry=(stats.angry||0)+1}}
   const docket=ticketsEl.querySelector('.ticket[data-id="'+c.id+'"] .ticket-patience i');if(docket){docket.style.width=Math.max(0,100-ratio*100)+'%';docket.style.background=ratio>.75?'#cf593d':ratio>.45?'#d9a438':'#68ac65'}
   if(ratio>=1){if(!bonusMode)rating=Math.max(0,rating-.25);stats.missed++;tickets=tickets.filter(t=>t.customer!==c);renderTickets();exit(c);say(bonusMode?'CUSTOMER LEFT · BONUS ONLY':'CUSTOMER LEFT · BAD REVIEW ★↓',1200);tone(150,.1,'sawtooth')}
@@ -395,4 +398,5 @@ function loop(now){
  updateHUD();if(now-savedAt>=1000)saveSnapshot();if(spawned===shiftOrders.length&&stats.served+stats.missed===shiftOrders.length&&!customers.length){finishShift()}
  requestAnimationFrame(loop)
 }
+if(!TEST_STORE)$('#testStoreTab').classList.add('hidden');
 Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();

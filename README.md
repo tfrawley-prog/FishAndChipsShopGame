@@ -17,3 +17,6 @@ Swipe down on the customer at the counter to take an order. Tap a station to loa
 `python3 -m http.server 8000` then open `http://localhost:8000`.
 
 Art in `assets/art-v07/` includes player-supplied illustrations and newly created equipment graphics.
+
+## V0.8 — Summer Shifts
+Six authored shifts progress from quiet opening to Saturday beach rush. Click a customer at the bench to take a docket, tap to load and swipe down/up to cook and serve. Customers navigate the illustrated floor on waypoints with footstep animation and walk out after service. Each completed shift shows service stats, rating-based cash bonuses and equipment upgrades. Mid-shift upgrades pause all simulated time. The next shift checkpoint is stored locally on the device; opening a new game starts a fresh campaign.

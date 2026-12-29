@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.7</title>
-<link rel="stylesheet" href="style.css?v=07">
+<title>Saltwater General Store · V0.8</title>
+<link rel="stylesheet" href="style.css?v=08">
 </head>
 <body>
 <div id="app">
@@ -16,10 +16,10 @@
       <div class="menu-postcard" aria-hidden="true"></div>
       <p>Keep the locals fed.<br>Try not to burn the place down.</p>
       <button id="startGame" class="primary"><span>OPEN THE SHOP</span><span aria-hidden="true">→</span></button>
-      <button id="menuUpgrades" class="secondary">SHOP UPGRADES</button>
+      <button id="continueGame" class="secondary hidden">CONTINUE CAMPAIGN</button>
       <button id="soundToggle" class="secondary quiet">SOUND: ON</button>
-      <small>SWIPE · LOAD · COOK · SERVE</small>
-      <small class="version">V0.7 · COASTAL ART UPDATE</small>
+      <small>TAP · LOAD · COOK · SERVE</small>
+      <small class="version">V0.8 · SUMMER SHIFTS</small>
     </div>
   </div>
 
@@ -28,7 +28,7 @@
       <div class="menu-kicker">MAKE THE SHOP YOURS</div>
       <h2>Shop upgrades</h2>
       <p class="upgrade-sub">Spend today's takings on better equipment.</p>
-      <div id="upgradeList"></div>
+      <div class="wallet">AVAILABLE CASH <b id="upgradeCash">$0</b></div><div id="upgradeList"></div>
       <button id="closeUpgrades" class="primary">BACK TO SHOP</button>
     </div>
   </div>
@@ -43,16 +43,30 @@
     </div>
   </div>
 
+  <div id="shiftReport" class="overlay hidden">
+    <div class="upgrade-card report-card">
+      <div class="menu-kicker" id="reportKicker">SHIFT COMPLETE</div>
+      <h2 id="reportTitle">Opening shift</h2>
+      <div id="reportStars" class="report-stars"></div>
+      <div id="reportStats" class="report-stats"></div>
+      <div id="reportBonus" class="bonus"></div>
+      <div class="wallet">AVAILABLE CASH <b id="reportCash">$0</b></div>
+      <h3>BETTER EQUIPMENT</h3>
+      <div id="reportUpgrades"></div>
+      <button id="nextShift" class="primary">OPEN NEXT SHIFT →</button>
+      <button id="reportMenu" class="secondary quiet">MAIN MENU</button>
+    </div>
+  </div>
   <header>
     <div class="hud-brand"><img src="assets/art-v07/logo.webp" alt="Saltwater"></div>
     <div class="hud-box"><span class="hud-label">TAKINGS</span><b class="cash">$<span id="money">0</span></b></div>
     <div class="hud-box"><span class="hud-label">RATING</span><b class="rating"><img src="assets/art-v07/star.webp" alt=""> <span id="rating">3.5</span></b></div>
-    <div class="hud-box"><span class="hud-label">SHOP TIME</span><b id="clock">9:00</b></div>
+    <div class="hud-box"><span class="hud-label" id="shiftLabel">SHIFT 1</span><b id="clock">9:00</b></div>
   </header>
 
   <main id="shop" aria-label="Saltwater shop floor">
     <div class="art-backdrop"></div>
-    <div class="hint">↓ SWIPE THE CUSTOMER AT THE COUNTER</div>
+    <div class="hint">TAP THE CUSTOMER AT THE COUNTER</div>
     <div id="floor"></div>
     <div id="counter"><span>ORDER RAIL</span><i id="bell" aria-label="Service bell"><img src="assets/art-v07/bell.webp" alt=""></i></div>
   </main>
@@ -61,15 +75,15 @@
 
   <section id="stations" aria-label="Kitchen stations">
     <div class="station chips" data-kind="chips" role="button" tabindex="0" aria-label="Chip fryer">
-      <div class="station-art"><img class="equipment" src="assets/art-v07/equipment-chips.webp" alt=""><img class="station-food" src="assets/art-v07/food-chips-raw.webp" alt=""><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div>
+      <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-chips.webp" alt=""><div class="oil"></div><div class="moving-part"><img class="part-art" src="assets/art-v07/equipment-chips.webp" alt=""><img class="station-food" src="assets/art-v07/food-chips-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
       <div class="station-info"><b>CHIP FRYER</b><strong>0/3</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <div class="station fish" data-kind="fish" role="button" tabindex="0" aria-label="Fish fryer">
-      <div class="station-art"><img class="equipment" src="assets/art-v07/equipment-fish.webp" alt=""><img class="station-food" src="assets/art-v07/food-fish-raw.webp" alt=""><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div>
+      <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-fish.webp" alt=""><div class="oil"></div><div class="moving-part"><img class="part-art" src="assets/art-v07/equipment-fish.webp" alt=""><img class="station-food" src="assets/art-v07/food-fish-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
       <div class="station-info"><b>FISH FRYER</b><strong>0/2</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <div class="station burger" data-kind="burger" role="button" tabindex="0" aria-label="Burger grill">
-      <div class="station-art"><img class="equipment" src="assets/art-v07/equipment-burger.webp" alt=""><img class="station-food" src="assets/art-v07/food-burger-raw.webp" alt=""><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div>
+      <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-burger.webp" alt=""><div class="moving-part"><img class="station-food" src="assets/art-v07/food-burger-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
       <div class="station-info"><b>BURGER GRILL</b><strong>0/2</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <button id="drink" aria-label="Serve a drink">
@@ -80,9 +94,7 @@
 
   <footer>
     <button id="upgradeBtn"><span>↑</span> UPGRADES</button>
-    <button data-mode="normal" class="active">NORMAL</button>
-    <button data-mode="rush">RUSH</button>
-    <button data-mode="chaos">CHAOS</button>
+    <div class="shift-progress"><b id="shiftProgress">OPENING SOON</b><div><i id="shiftBar"></i></div></div>
   </footer>
   <div id="tutorial" class="tutorial hidden">
     <div id="tutorialShade"></div>
@@ -94,6 +106,6 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="game.js?v=07"></script>
+<script src="game.js?v=08"></script>
 </body>
 </html>

@@ -44,14 +44,14 @@ if(saveData){
 }
 function saveCheckpoint(){saveSnapshot()}
 function saveSnapshot(){
- if(!hasSession||phase==='menu')return;
+ if(!hasSession||phase==='menu')return false;
  try{
   const customerData=customers.map(c=>({id:c.id,stage:c.stage,person:c.person,order:c.order,patience:c.patience,table:c.table,orderIndex:c.orderIndex,path:c.path,slot:c.slot,born:c.born,taken:c.taken,seated:c.seated,target:c.target,angrySeen:c.angrySeen,bumpSeen:c.bumpSeen,offstage:c.offstage,x:c.x,y:c.y,face:c.el.style.getPropertyValue('--face')}));
   const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
    elapsed,spawned,lastSpawn,shiftOrders,bonusMode,bonusDef,bonusAvailable,reportSummary,stats:{...stats,staffUsed:[...(stats.staffUsed||[])]},drinkQueue,drinkDue,drinkOwner:$('#drink').dataset.owner,staffNext,
    tutorialActive,tutorialStep,tutorialCustomer:tutorialCustomer?.id??null,customers:customerData,tickets:tickets.map(t=>({id:t.id,customerId:t.customer.id,need:t.need,done:t.done,readyAt:t.readyAt})),stationState:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,{qty:s.qty,state:s.state,started:s.started,readyAt:s.readyAt,liftAt:s.liftAt,owner:s.owner}]))};
-  localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();
- }catch(e){console.warn('Could not save store',e)}
+  localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();return true;
+ }catch(e){console.warn('Could not save store',e);return false}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSnapshot()});
 window.addEventListener('pagehide',saveSnapshot);
@@ -339,7 +339,21 @@ $('#nextShift').onclick=()=>{if(!reportOpen)return;bonusMode=false;bonusAvailabl
 };
 function showComplete(){phase='complete';reportOpen=false;hasSession=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#gameOverStats').innerHTML='Your coastal business is thriving!<br>Customers served: <b>'+totalServed+'</b><br>Cash left: <b>$'+money+'</b><br>Final rating: <b>'+rating.toFixed(1)+' ★</b>';$('#gameOver h1').textContent='BUSINESS BUILT';$('#gameOver').classList.remove('hidden');gameStarted=false;saveSnapshot()
 }
-$('#reportMenu').onclick=()=>location.reload();$('#restartGame').onclick=()=>location.reload();
+// Confirm and freeze the clock while the player decides. Never leave after a failed save.
+let menuWasPaused=false,menuFocus=null;
+function requestMainMenu(){
+ if(!hasSession||phase==='menu'||!$('#menuConfirm').classList.contains('hidden'))return;
+ menuWasPaused=paused;menuFocus=document.activeElement;paused=true;$('#app').classList.add('paused');toast.classList.remove('show');
+ $('#menuConfirmCopy').textContent='Your store will be saved exactly where you left off.';
+ $('#menuConfirm').classList.remove('hidden');$('#cancelMenu').focus({preventScroll:true})
+}
+function cancelMainMenu(){
+ $('#menuConfirm').classList.add('hidden');paused=menuWasPaused;lastFrame=performance.now();$('#app').classList.toggle('paused',paused);menuFocus?.focus({preventScroll:true})
+}
+for(const selector of ['#mainMenuBtn','#reportMenu','#restartGame','#manageMenu','#growthMenu'])$(selector).onclick=requestMainMenu;
+$('#cancelMenu').onclick=cancelMainMenu;
+$('#confirmMenu').onclick=()=>{if(saveSnapshot())location.reload();else $('#menuConfirmCopy').textContent='Could not save your store. Keep playing or try again.'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menuConfirm').classList.contains('hidden')){e.preventDefault();cancelMainMenu()}});
 $('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;buildingTier=0;drinkLevel=1;venuePreview='exterior';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
 function resumeStore(){
  restore();hasSession=true;

@@ -30,3 +30,9 @@ Original storefront, café and seafood house concept cards: built-in image gener
 - Use Manage → Shop for free repeatable cash packs, kitchen and renovation packs, training and chapter selection. The same four kitchen stations and three fit-out upgrades remain earnable in normal gameplay.
 - Artwork slots in `store.js` accept individual interior and exterior paths for each route and renovation tier; placeholder interiors retain the original furniture coordinates. Replace assets with approved illustrations, then update navigation geometry for each layout before expanding the playable floor.
 - Art backlog: three visibly distinct venue interiors, four fit-outs per venue, corresponding exterior upgrades, kitchen station variants, patio and parking/valet scenes. Preserve the existing illustrated aesthetic and simple cooking interactions.
+
+## Next art pass: connected, expandable spaces
+- Design against one consistent illustrated camera angle, from the existing coastal store. Treat every space as its own scene, with a distinct walkable footprint and artwork. Add a simple scene switch only when that area is unlocked.
+- **Kitchen first:** retain the existing four cooking controls; create a modular base galley, expanded prep bench and extra equipment bay, then commercial kitchen. Keep dockets accessible across rooms. Equipment and staffing should solve bottlenecks, not add unnecessary taps.
+- **Outside second:** upgrade the existing shopfront in place (original signage and beach setting), then add route-specific takeaway window, outdoor café patio or premium entry/valet. Exterior gameplay should be unlocked only when its role exists.
+- One approved concept per space first; then create backgrounds at each tier, equipment sprites and navigation geometry. Build and test the actual room switch and role before adding the next major space.

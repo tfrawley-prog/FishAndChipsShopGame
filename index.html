@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.3</title>
-<link rel="stylesheet" href="style.css?v=093">
+<title>Saltwater General Store · V0.9.4</title>
+<link rel="stylesheet" href="style.css?v=094">
 </head>
 <body>
 <div id="app">
@@ -26,7 +26,7 @@
         <div><img src="assets/art-v09/venue-cafe.webp" alt=""><b>BEACH CAFÉ</b><small>Neighbourhood favourite</small></div>
         <div><img src="assets/art-v09/venue-premium.webp" alt=""><b>SEAFOOD HOUSE</b><small>Fine dining</small></div>
       </div>
-      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.3 · YOUR COASTAL BUSINESS</small></div>
+      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.4 · YOUR COASTAL BUSINESS</small></div>
     </div>
   </div>
 
@@ -36,7 +36,7 @@
       <h2>Manage your shop</h2>
       <p class="upgrade-sub" id="managerIntro">Make your shop better.</p>
       <div class="wallet">AVAILABLE CASH <b id="upgradeCash">$0</b></div><div id="reservedCosts" class="report-costs"></div><div class="manager-tabs" data-tabs="manage"><button data-tab="equipment" class="selected">KITCHEN</button><button data-tab="staff">STAFF</button><button data-tab="building">BUILDING</button><button data-tab="growth">GROWTH</button><button data-tab="store" id="testStoreTab">SHOP</button></div><div class="manager-content"><div id="upgradeList"></div><div id="staffList" class="hidden"></div><div id="growthList" class="hidden"></div><div id="buildingList" class="hidden"></div><div id="testStoreList" class="hidden"></div></div>
-      <button id="closeUpgrades" class="primary">BACK TO SHOP</button>
+      <button id="closeUpgrades" class="primary">BACK TO SHOP</button><button id="manageMenu" class="text-button main-menu-link">SAVE &amp; MAIN MENU</button>
     </div>
   </div>
 
@@ -79,11 +79,19 @@
       <h2>Choose your business</h2>
       <p class="upgrade-sub">The little shop is ready for its next chapter. All three routes keep the same coastal heart.</p>
       <div id="pathChoices"></div>
-      <small class="path-note">Your choice shapes the next 12 shifts, menu demand and service style.</small>
+      <small class="path-note">Your choice shapes the next 12 shifts, menu demand and service style.</small><button id="growthMenu" class="text-button main-menu-link">SAVE &amp; MAIN MENU</button>
+    </div>
+  </div>
+  <div id="menuConfirm" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="menuConfirmTitle">
+    <div class="menu-card confirm-card">
+      <h2 id="menuConfirmTitle">Return to main menu?</h2>
+      <p id="menuConfirmCopy">Your store will be saved exactly where you left off.</p>
+      <button id="confirmMenu" class="primary">SAVE &amp; MAIN MENU</button>
+      <button id="cancelMenu" class="secondary">KEEP PLAYING</button>
     </div>
   </div>
   <header>
-    <div class="hud-brand"><img src="assets/art-v07/logo.webp" alt="Saltwater"></div>
+    <button id="mainMenuBtn" class="hud-brand" aria-label="Save and return to main menu" title="Main menu"><img src="assets/art-v07/logo.webp" alt="Saltwater"><span>MENU</span></button>
     <div class="hud-box"><span class="hud-label">CASH</span><b class="cash">$<span id="money">0</span></b></div>
     <div class="hud-box"><span class="hud-label" id="ratingLabel">RATING</span><b class="rating"><img src="assets/art-v07/star.webp" alt=""> <span id="rating">3.5</span></b></div>
     <div class="hud-box"><span class="hud-label" id="shiftLabel">SHIFT 1</span><b id="clock">9:00</b></div>
@@ -131,9 +139,9 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=093"></script>
-<script src="navigation.js?v=093"></script>
-<script src="store.js?v=093"></script>
-<script src="game.js?v=093"></script>
+<script src="growth.js?v=094"></script>
+<script src="navigation.js?v=094"></script>
+<script src="store.js?v=094"></script>
+<script src="game.js?v=094"></script>
 </body>
 </html>

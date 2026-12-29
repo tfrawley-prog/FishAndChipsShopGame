@@ -385,3 +385,15 @@ html,body{overflow:hidden}
 #shop[data-path="premium"][data-building="1"]{--renovation:#82604a}
 #shop[data-path="premium"][data-building="2"]{--renovation:#694e37}
 #shop[data-path="premium"][data-building="3"]{--renovation:#373d3b}
+
+/* V0.9.4 — the logo is also the save-and-return control. */
+button.hud-brand{background:none;border:0;color:#f4e3bf;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;min-width:0;min-height:0;cursor:pointer}
+button.hud-brand img{max-height:34px;max-width:96px;width:100%;height:auto}
+button.hud-brand span{font-size:7px;font-weight:900;line-height:1;letter-spacing:.13em;color:#e4c795}
+button.hud-brand:active{transform:scale(.96)}
+#menuConfirm{z-index:145;background:#102c36db;backdrop-filter:blur(3px)}
+.confirm-card{max-width:320px;padding:22px 18px}
+.confirm-card h2{margin:0 0 10px;color:#24515c;font:800 24px Georgia,serif}
+.confirm-card p{margin:10px 0 16px;font-size:13px}
+.confirm-card .primary,.confirm-card .secondary{min-height:44px}
+.main-menu-link{width:100%;text-align:center;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#506b60;font-size:10px;font-weight:900;letter-spacing:.05em;padding:10px 3px 2px}

@@ -47,3 +47,6 @@ Five stars is excellent service. After choosing a business path, earn six-star C
 - Exterior concept previews and original-footprint interior placeholders use the per-route/per-tier artwork manifest in `store.js`. Final drawn interiors, exterior variations, and equipment models will be developed with the owner. No new furniture is introduced until corresponding navigation can be tested.
 - Building and drink tiers persist in the existing local save; old campaigns default to original fit-out and level-one drinks without resetting existing progress.
 - **Development only:** `TEST_STORE` is explicitly enabled for this prototype. Before production distribution disable/remove mock grants and use a verified StoreKit entitlement flow; never treat local test grants as real purchases.
+
+## V0.9.4 — Save and return
+Tap the Saltwater logo during gameplay to pause and confirm returning to the main menu. Cancel resumes the exact shift. Confirm saves before returning; Continue resumes the active store. Reports, business selection and management also have a confirmed return control.

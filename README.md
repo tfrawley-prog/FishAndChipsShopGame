@@ -33,3 +33,9 @@ Six authored shifts progress from quiet opening to Saturday beach rush. Click a 
 
 ## V0.9.1 — Coastal excellence
 Five stars is excellent service. After choosing a business path, earn six-star Coastal Icon status by completing three consecutive exceptional profitable shifts, then seven-star Saltwater Legend status with four more. Service, speed, food quality, waste and reputation all count; a poor shift can cost you an award. Elite reputation increases potential footfall and arrival pace. Prestige and progress save with the store; bonus rounds never progress or damage the award. No purchase can unlock an award.
+
+## V0.9.2 — Couch-friendly
+- Customer pathfinding actively keeps guests separated, accounts for the shop furniture, reserves waiting spots and yields around moving guests. Angry customers can react to a near-bump and damage reputation.
+- Ingredient cost appears on every station and deducted cash. Fresh excess portions go to the local shelter without revenue; burnt/unfinished food is discarded. Both count against efficient cooking.
+- Shift results show just customers, profit, rating, cash, bonus and the next action. Detailed stats remain on demand, and staff/equipment/growth are on a separate shop management screen.
+- Order dockets now show only remaining quantities and checkmarks, with one patience bar, and feedback no longer sits over the dockets.

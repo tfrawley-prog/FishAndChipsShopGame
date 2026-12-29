@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.1</title>
-<link rel="stylesheet" href="style.css?v=091">
+<title>Saltwater General Store · V0.9.2</title>
+<link rel="stylesheet" href="style.css?v=092">
 </head>
 <body>
 <div id="app">
@@ -26,15 +26,15 @@
         <div><img src="assets/art-v09/venue-cafe.webp" alt=""><b>BEACH CAFÉ</b><small>Neighbourhood favourite</small></div>
         <div><img src="assets/art-v09/venue-premium.webp" alt=""><b>SEAFOOD HOUSE</b><small>Fine dining</small></div>
       </div>
-      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.1 · YOUR COASTAL BUSINESS</small></div>
+      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.2 · YOUR COASTAL BUSINESS</small></div>
     </div>
   </div>
 
   <div id="upgradeOverlay" class="overlay hidden">
     <div class="upgrade-card">
-      <div class="menu-kicker">MAKE THE SHOP YOURS</div>
+      <div class="menu-kicker">YOUR BUSINESS</div>
       <h2>Manage your shop</h2>
-      <p class="upgrade-sub">Invest in equipment, staff and your next chapter.</p>
+      <p class="upgrade-sub" id="managerIntro">Make your shop better.</p>
       <div class="wallet">AVAILABLE CASH <b id="upgradeCash">$0</b></div><div id="reservedCosts" class="report-costs"></div><div class="manager-tabs" data-tabs="manage"><button data-tab="equipment" class="selected">EQUIPMENT</button><button data-tab="staff">STAFF</button><button data-tab="growth">GROWTH</button></div><div id="upgradeList"></div><div id="staffList" class="hidden"></div><div id="growthList" class="hidden"></div>
       <button id="closeUpgrades" class="primary">BACK TO SHOP</button>
     </div>
@@ -51,17 +51,26 @@
   </div>
 
   <div id="shiftReport" class="overlay hidden">
-    <div class="upgrade-card report-card">
+    <div class="upgrade-card report-card easy-report">
       <div class="menu-kicker" id="reportKicker">SHIFT COMPLETE</div>
+      <div class="result-seal"><img src="assets/art-v07/star.webp" alt=""></div>
       <h2 id="reportTitle">Opening shift</h2>
       <div id="reportStars" class="report-stars"></div>
       <div id="reportStats" class="report-stats"></div>
-      <div id="reportBonus" class="bonus"></div><div id="reportCosts" class="report-costs"></div><div id="prestigeReport" class="prestige-report hidden"></div>
-      <div class="wallet">AVAILABLE CASH <b id="reportCash">$0</b></div>
-      <div class="manager-tabs" data-tabs="report"><button data-tab="equipment" class="selected">EQUIPMENT</button><button data-tab="staff">STAFF</button><button data-tab="growth">GROWTH</button></div>
-      <div id="reportUpgrades"></div><div id="reportStaff" class="hidden"></div><div id="reportGrowth" class="hidden"></div>
-      <button id="nightShift" class="secondary night-button hidden">🌙 BONUS: NIGHT RUSH</button><button id="nextShift" class="primary">OPEN NEXT SHIFT →</button>
-      <button id="reportMenu" class="secondary quiet">MAIN MENU</button>
+      <div id="reportBonus" class="bonus"></div>
+      <div id="prestigeReport" class="prestige-report hidden"></div>
+      <div class="wallet">SHOP CASH <b id="reportCash">$0</b></div>
+      <button id="nextShift" class="primary">NEXT SHIFT →</button>
+      <button id="nightShift" class="secondary night-button hidden">🌙 BONUS NIGHT RUSH</button>
+      <button id="reportManage" class="secondary">UPGRADE YOUR SHOP <span>↑</span></button>
+      <button id="reportToggleDetails" class="text-button" aria-expanded="false">VIEW SHIFT DETAILS ▾</button>
+      <div id="reportDetails" class="hidden">
+        <div id="reportExtra" class="report-stats"></div>
+        <div id="reportCosts" class="report-costs"></div>
+        <div id="prestigeDetails" class="report-costs"></div>
+      </div>
+      <button id="reportMenu" class="text-button">SAVE &amp; MAIN MENU</button>
+      <div id="reportUpgrades" class="hidden"></div><div id="reportStaff" class="hidden"></div><div id="reportGrowth" class="hidden"></div>
     </div>
   </div>
   <div id="growthOverlay" class="overlay hidden">
@@ -92,15 +101,15 @@
   <section id="stations" aria-label="Kitchen stations">
     <div class="station chips" data-kind="chips" role="button" tabindex="0" aria-label="Chip fryer">
       <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-chips.webp" alt=""><div class="oil"></div><div class="moving-part"><img class="part-art" src="assets/art-v07/equipment-chips.webp" alt=""><img class="station-food" src="assets/art-v07/food-chips-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
-      <div class="station-info"><span class="status-light"></span><b>CHIP FRYER</b><strong>0/3</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
+      <div class="station-info"><span class="status-light"></span><b>CHIP FRYER</b><strong>0/3</strong><span class="unit-cost">$1 / portion</span><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <div class="station fish" data-kind="fish" role="button" tabindex="0" aria-label="Fish fryer">
       <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-fish.webp" alt=""><div class="oil"></div><div class="moving-part"><img class="part-art" src="assets/art-v07/equipment-fish.webp" alt=""><img class="station-food" src="assets/art-v07/food-fish-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
-      <div class="station-info"><span class="status-light"></span><b>FISH FRYER</b><strong>0/2</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
+      <div class="station-info"><span class="status-light"></span><b>FISH FRYER</b><strong>0/2</strong><span class="unit-cost">$2 / portion</span><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <div class="station burger" data-kind="burger" role="button" tabindex="0" aria-label="Burger grill">
       <div class="station-art"><div class="rig"><img class="equipment" src="assets/art-v07/equipment-burger.webp" alt=""><div class="moving-part"><img class="station-food" src="assets/art-v07/food-burger-raw.webp" alt=""></div><div class="steam"><i></i><i></i><i></i></div><img class="station-fx" src="assets/art-v07/fire.webp" alt=""></div></div>
-      <div class="station-info"><span class="status-light"></span><b>BURGER GRILL</b><strong>0/2</strong><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
+      <div class="station-info"><span class="status-light"></span><b>BURGER GRILL</b><strong>0/2</strong><span class="unit-cost">$2 / portion</span><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <button id="drink" aria-label="Serve a drink">
       <div class="station-art"><div class="drink-rig"><img class="equipment" src="assets/art-v07/equipment-drink.webp" alt=""><span class="drink-pour"></span><img class="drink-cup" src="assets/art-v07/drink.webp" alt=""></div></div>
@@ -122,7 +131,8 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=091"></script>
-<script src="game.js?v=091"></script>
+<script src="growth.js?v=092"></script>
+<script src="navigation.js?v=092"></script>
+<script src="game.js?v=092"></script>
 </body>
 </html>

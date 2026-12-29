@@ -106,6 +106,32 @@ const people=[
  {tag:"GREY NOMAD",shirt:"#b65746",skin:"#e4b17f",hair:"#4e382f",acc:"BEARD"},
  {tag:"FISH & CHIP CRITIC",shirt:"#6d7fa8",skin:"#8f5d42",hair:"#c9c0ad",acc:"BANDANA"}
 ];
+// V0.7 presentation skin: use the illustrated assets without altering the V0.6 economy or order logic.
+const art='assets/art-v07/';
+const spriteByRole={
+ 'SURFER':'surfer','TRADIE':'tradie','LOCAL':'local','TOURIST':'tourist','KID':'kid',
+ 'OLD MATE':'oldmate','ASTRONAUT':'astronaut','FISHERMAN':'fisherman','SCHOOL KID':'kid',
+ 'FOOTY FAN':'footy','CYCLIST':'cyclist','HIPPIE':'hippie','PIRATE':'pirate','NINJA':'ninja',
+ 'BUSINESSMAN':'business','BUSINESSWOMAN':'business','GRANDMA':'oldmate','GRANDPA':'oldmate',
+ 'MUM':'parent','DAD':'parent','TODDLER':'kid','TEENAGER':'kid','SCUBA DIVER':'diver',
+ 'SNORKELLER':'diver','ALIEN':'alien','ROBOT':'astronaut','SECRET AGENT':'ninja',
+ 'FISH & CHIP CRITIC':'business','BUILDER':'tradie','MECHANIC':'tradie','BACKPACKER':'tourist',
+ 'SAILOR':'fisherman','CAPTAIN':'fisherman','LIFEGUARD':'surfer','BOARD SHORTS GUY':'surfer',
+ 'HAWAIIAN SHIRT GUY':'tourist','GREY NOMAD':'oldmate','SKATER':'kid'
+};
+const fallbackSprites=['local','surfer','tradie','tourist','fisherman','parent','kid','oldmate','cyclist','business','footy','hippie','diver','penguin'];
+function spriteFor(person){
+ if(spriteByRole[person.tag])return spriteByRole[person.tag];
+ let hash=0;for(const ch of person.tag)hash=(hash*31+ch.charCodeAt(0))>>>0;
+ return fallbackSprites[hash%fallbackSprites.length];
+}
+// Feet are anchored to the artwork. Keep the waiting customers on the clear tiled floor.
+const waitingSlots=[[40,53],[55,53],[67,53],[33,67],[47,67],[61,67],[75,67],[26,77],[38,77],[62,77],[75,77],[84,77],[24,46],[79,46],[41,42],[57,42],[68,42],[15,73]];
+function positionWaiting(c){
+ let used=new Set(customers.filter(x=>x!==c&&x.stage==='waiting').map(x=>x.visualSlot));
+ let slot=waitingSlots.findIndex((_,i)=>!used.has(i));if(slot<0)slot=c.id%waitingSlots.length;
+ c.visualSlot=slot;const [x,y]=waitingSlots[slot];c.el.style.left=x+'%';c.el.style.top=y+'%';
+}
 const stations={};
 $$('.station').forEach(el=>stations[el.dataset.kind]={el,kind:el.dataset.kind,qty:0,state:'idle',started:0,readyAt:0});
 
@@ -148,10 +174,10 @@ function spawn(){
  let c={id:++id,stage:'enter',born:performance.now(),patience:mode==='chaos'?19000:mode==='rush'?26000:base,order:null,person:p};
  customers.push(c);
  let el=document.createElement('div');el.className='customer';el.dataset.id=c.id;
- el.style.setProperty('--shirt',p.shirt);el.style.setProperty('--skin',p.skin);el.style.setProperty('--hair',p.hair);
- el.innerHTML=`<span class="head"></span><span class="hair"></span><span class="body"></span><span class="acc">${p.acc||''}</span><em class="mood"></em><span class="tag">${p.tag}</span>`;
- floor.append(el);c.el=el;el.style.left='47%';el.style.top='12%';
- setTimeout(()=>{if(!c.el)return;c.stage='counter';el.classList.add('counter');el.style.left='44%';el.style.top='72%';tone(660,.05);
+ el.innerHTML=`<img class="sprite" src="${art}npc-${spriteFor(p)}.webp" alt=""><em class="mood"></em><span class="tag">${p.tag}</span>`;
+ el.setAttribute('aria-label',p.tag+' customer');
+ floor.append(el);c.el=el;el.style.left='14%';el.style.top='43%';
+ setTimeout(()=>{if(!c.el)return;c.stage='counter';el.classList.add('counter');el.style.left='50%';el.style.top='85%';tone(660,.05);
    if(tutorialActive && !tutorialCustomer){tutorialCustomer=c; showTutorialStep(0);}
  },380);
  attachSwipe(el,c);
@@ -164,7 +190,7 @@ function attachSwipe(el,c){
 function takeOrder(c){
  if(tutorialActive && tutorialStep!==0 && c===tutorialCustomer)return;
  c.order=randomOrder(c.person);c.stage='waiting';c.taken=performance.now();c.patience=mode==='chaos'?32000:mode==='rush'?44000:60000;
- c.el.classList.remove('counter');c.el.style.left=(9+Math.random()*76)+'%';c.el.style.top=(25+Math.random()*38)+'%';
+ c.el.classList.remove('counter');positionWaiting(c);
  tickets.push({id:c.id,customer:c,need:{...c.order},done:{}});
  buzz(28);tone(520,.045);setTimeout(()=>tone(700,.05),55);
  let desc=Object.entries(c.order).map(([k,n])=>`${k.toUpperCase()} ×${n}`).join(' · ');
@@ -174,12 +200,15 @@ function takeOrder(c){
 }
 function renderTickets(){
  ticketsEl.innerHTML='';
- if(!tickets.length)ticketsEl.innerHTML='<div class="empty">No open orders.</div>';
+ if(!tickets.length)ticketsEl.innerHTML='<div class="empty"><span>ORDER DOCKETS</span>No open orders.</div>';
  tickets.forEach(t=>{
    let d=document.createElement('div'),ready=isReady(t);
    d.className='ticket'+(ready?' ready':'');
-   d.innerHTML=`<b>#${t.id} · ${t.customer.person.tag}</b>`+
-    Object.entries(t.need).map(([k,n])=>`<div class="${(t.done[k]||0)>=n?'done':''}">${k.toUpperCase()} ×${n} ${(t.done[k]||0)>=n?'✓':`(${t.done[k]||0}/${n})`}</div>`).join('');
+   const total=Object.values(t.need).reduce((a,b)=>a+b,0);
+   const done=Object.entries(t.need).reduce((sum,[k,n])=>sum+Math.min(n,t.done[k]||0),0);
+   d.innerHTML=`<div class="ticket-title"><b>#${String(t.id).padStart(2,'0')}</b><span>${t.customer.person.tag}</span></div>
+   <div class="ticket-items">${Object.entries(t.need).map(([k,n])=>`<div class="ticket-item ${(t.done[k]||0)>=n?'done':''}" aria-label="${k} ${t.done[k]||0} of ${n}"><img src="${art}${k}.webp" alt="${k}"><div class="counts">×${n}<small>${(t.done[k]||0)>=n?'✓':`${t.done[k]||0}/${n}`}</small></div></div>`).join('')}</div>
+   <div class="ticket-progress"><i style="width:${done/total*100}%"></i></div>`;
    ticketsEl.append(d);
  });
 }
@@ -241,6 +270,10 @@ function collect(s){
  s.qty=0;s.state='idle';s.started=0;s.readyAt=0;s.el.className='station '+s.kind;drawStation(s);
 }
 function drawStation(s){
+ s.el.dataset.state=s.state;s.el.dataset.qty=s.qty;
+ const food=s.el.querySelector('.station-food');
+ const foodState=['ready','burn','fire'].includes(s.state)?'cooked':'raw';
+ if(food)food.src=art+'food-'+s.kind+'-'+foodState+'.webp';
  let strong=s.el.querySelector('strong'),small=s.el.querySelector('small'),bar=s.el.querySelector('.bar i');
  strong.textContent=`${s.qty}/${cfg[s.kind].cap}`;
  if(s.state==='idle'){small.textContent='tap load · swipe ↓';bar.style.width='0'}
@@ -270,7 +303,7 @@ function updateUpgradeUI(){
  upgradeDefs.forEach(u=>{
    const c=cfg[u.kind],idx=c.level-1,max=c.level>=4,cost=max?0:u.cost[idx];
    let row=document.createElement('div');row.className='upgrade-row';
-   row.innerHTML=`<b>${u.name} <span class="level">LV ${c.level}</span></b>
+   row.innerHTML=`<img src="${art}equipment-${u.kind}.webp" alt=""><b>${u.name} <span class="level">LV ${c.level}</span></b>
    <small>Capacity ${c.cap} · ${(c.cook/1000).toFixed(1)} sec cook</small>
    <button ${max||money<cost?'disabled':''}>${max?'MAX':`$${cost}`}</button>`;
    row.querySelector('button').onclick=()=>buyUpgrade(u);
@@ -383,6 +416,7 @@ function loop(now){
  if(rating<=0){endGame();return}
  requestAnimationFrame(loop);
 }
+Object.values(stations).forEach(drawStation);
 updateHUD();updateUpgradeUI();
 
 const soundToggle=$('#soundToggle');

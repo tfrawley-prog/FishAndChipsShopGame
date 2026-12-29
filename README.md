@@ -1,18 +1,19 @@
-# Saltwater General Store — V0.5.1
+# Saltwater General Store — V0.7 Coastal Art Update
 
-## New
-- Interactive first-order tutorial.
-- First customer is deliberately a simple 1 × chips order.
-- Tutorial pauses normal customer spawning while the player learns.
-- Step 1: swipe down customer to take order.
-- Step 2: tap Chips once to load.
-- Step 3: swipe down Chips to cook.
-- Step 4: wait for READY.
-- Step 5: swipe up to send.
-- Automatic docket completion, bell and reward are demonstrated before normal play begins.
-- Each step only advances after the correct interaction.
-- Current target is spotlighted so the player knows where to touch.
-- SOUND ON / SOUND OFF button added to the main menu.
-- Sound toggle controls both game audio and vibration feedback for this prototype.
+A portrait-first browser game set in a nostalgic Australian fish-and-chip shop, summer 1997.
 
-All V0.5 art, 100-NPC system, patience bars, upgrades and gameplay are retained.
+## V0.7
+- Integrated the supplied illustrated shop backdrop, branding, customer sprites and food icons as real game artwork.
+- Added original illustrated kitchen equipment sprites, with dynamic food, cooking, ready, burn and fire feedback.
+- Redesigned the title menu, cash/rating/time HUD, order dockets, upgrade screen and kitchen panels.
+- Position the customer sprites on the shop's illustrated floor and keep the counter customer in a clear interaction zone.
+- Preserve V0.6 order generation, station timing and capacity, upgrade costs, customer patience, difficulty modes, tutorial, and sound effects.
+- Cache-bust the revised CSS and JavaScript so the existing GitHub Pages URL loads the update.
+
+## Controls
+Swipe down on the customer at the counter to take an order. Tap a station to load portions, swipe down to cook and swipe up when ready to serve. Drinks are instant. Orders complete automatically. The interactive tutorial teaches the first order.
+
+## Run locally
+`python3 -m http.server 8000` then open `http://localhost:8000`.
+
+Art in `assets/art-v07/` includes player-supplied illustrations and newly created equipment graphics.

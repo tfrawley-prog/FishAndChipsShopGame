@@ -4,36 +4,55 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.6</title>
-<link rel="stylesheet" href="style.css?v=096">
+<title>Saltwater General Store · V0.9.7</title>
+<link rel="stylesheet" href="style.css?v=097">
 </head>
 <body>
 <div id="app">
-  <div id="menu" class="overlay splash-menu">
-    <div class="splash-scene" aria-hidden="true">
-      <div class="splash-scene-inner">
-        <img class="splash-art" src="assets/art-v096/splash-shop.webp" alt="">
-        <svg class="splash-fan" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-          <defs><linearGradient id="fanFinish" x1="0" x2="0.85" y1="0" y2="1"><stop stop-color="#695b4e"/><stop offset="1" stop-color="#342d29"/></linearGradient></defs>
-          <g class="splash-fan-rotor" fill="url(#fanFinish)" stroke="#30251e" stroke-width="3" stroke-linejoin="round">
-            <path id="fanBlade" d="M120 110 L109 26 Q108 15 120 13 L139 13 Q146 13 144 26 L133 110 Z"/>
-            <use href="#fanBlade" transform="rotate(90 120 120)"/><use href="#fanBlade" transform="rotate(180 120 120)"/><use href="#fanBlade" transform="rotate(270 120 120)"/>
+  <div id="menu" class="overlay splash-menu coastal-menu" aria-label="Saltwater General Store main menu">
+    <div class="coastal-scene" aria-hidden="true">
+      <img class="coastal-art" src="assets/art-v097/storefront.webp" alt="">
+      <div class="open-sign-breeze"></div>
+      <svg class="verandah-fan" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="bladeCream" x1="0" x2=".85" y1="0" y2="1"><stop stop-color="#f7dfaa"/><stop offset=".6" stop-color="#d0b38a"/><stop offset="1" stop-color="#a88a64"/></linearGradient>
+          <mask id="behindMotor"><rect width="200" height="200" fill="white"/><circle cx="100" cy="100" r="13" fill="black"/></mask>
+        </defs>
+        <g mask="url(#behindMotor)">
+          <g class="verandah-rotor" fill="url(#bladeCream)" stroke="#685641" stroke-width="2.2" stroke-linejoin="round">
+            <path id="creamBlade" d="M96 91 L86 17 Q83 9 94 7 L117 6 Q126 8 125 17 L109 91 Z"/>
+            <use href="#creamBlade" transform="rotate(120 100 100)"/><use href="#creamBlade" transform="rotate(240 100 100)"/>
           </g>
-          <circle cx="120" cy="120" r="24" fill="#343b3c" stroke="#18272b" stroke-width="3"/>
-          <circle cx="120" cy="120" r="17" fill="#d6b77f" stroke="#292820" stroke-width="2"/>
-          <ellipse cx="120" cy="122" rx="14" ry="10" fill="#fff1c6"/>
-        </svg>
-      </div>
+        </g>
+      </svg>
+      <svg class="ocean-glint storefront-surf" viewBox="0 0 718 1082" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <g class="surf-lines" stroke="#fff8d7" fill="none" stroke-linecap="round">
+          <path d="M454 582 Q491 585 528 584 T602 586 Q625 587 647 587" stroke-width="2.2"/>
+          <path d="M458 596 Q503 598 548 598 T640 601 M678 599 L717 599" stroke-width="1.5"/>
+        </g>
+      </svg>
     </div>
-    <div class="splash-shade" aria-hidden="true"></div>
-    <div class="splash-controls">
-      <img class="splash-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
-      <div class="splash-era">AUSTRALIAN COAST · SUMMER 1997</div>
-      <div id="saveSummary" class="save-summary hidden"></div>
-      <button id="continueGame" class="primary hidden"><span>CONTINUE YOUR STORE</span><span aria-hidden="true">→</span></button>
-      <button id="startGame" class="primary"><span>OPEN THE SHOP</span><span aria-hidden="true">→</span></button>
-      <div class="splash-footer"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.6</small></div>
+    <div class="coastal-actions">
+      <button id="continueGame" class="enamel-button hidden"><span>CONTINUE</span></button>
+      <button id="startGame" class="enamel-button"><span>NEW STORE</span></button>
     </div>
+    <button id="soundToggle" class="enamel-icon" aria-label="Sound on" aria-pressed="true" title="Toggle sound">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l6-5v18l-6-5H4z" fill="currentColor"/><g class="sound-waves" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 9q6 5 0 10"/><path d="M21 5q10 9 0 18"/></g><path class="sound-muted" d="m19 10 7 8m0-8-7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div id="coastOverlay" class="overlay coast-overlay hidden" role="dialog" aria-modal="true" aria-label="The Saltwater coast">
+    <div class="coastal-world-scene" aria-hidden="true">
+      <img class="coastal-art" src="assets/art-v097/coastal-world.webp" alt="" loading="lazy">
+      <svg class="ocean-glint world-surf" viewBox="0 0 718 1082" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="surf-lines" fill="none" stroke="#fff8dd" stroke-linecap="round">
+          <path d="M454 385 Q515 387 565 389 T716 392" stroke-width="2.2"/>
+          <path d="M485 399 Q548 404 601 404 T709 408" stroke-width="1.6"/>
+          <path d="M340 446 Q418 437 504 444" stroke-width="1.2" opacity=".6"/>
+        </g>
+      </svg>
+    </div>
+    <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
+    <button id="closeCoast" class="enamel-button coast-back"><span>← BACK</span></button>
   </div>
 
   <div id="upgradeOverlay" class="overlay hidden">
@@ -84,7 +103,7 @@
       <div class="menu-kicker">YOUR SHOP · YOUR FUTURE</div>
       <h2>Choose your business</h2>
       <p class="upgrade-sub">The little shop is ready for its next chapter. All three routes keep the same coastal heart.</p>
-      <div id="pathChoices"></div>
+      <button id="crossroadsCoast" class="coast-preview" type="button"><img src="assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div id="pathChoices"></div>
       <small class="path-note">Your choice shapes the next 12 shifts, menu demand and service style.</small><button id="growthMenu" class="text-button main-menu-link">SAVE &amp; MAIN MENU</button>
     </div>
   </div>
@@ -145,9 +164,9 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=096"></script>
-<script src="navigation.js?v=096"></script>
-<script src="store.js?v=096"></script>
-<script src="game.js?v=096"></script>
+<script src="growth.js?v=097"></script>
+<script src="navigation.js?v=097"></script>
+<script src="store.js?v=097"></script>
+<script src="game.js?v=097"></script>
 </body>
 </html>

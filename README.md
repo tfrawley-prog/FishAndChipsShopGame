@@ -56,3 +56,6 @@ All finished orders are served automatically, including dine-in tables. The opti
 
 ## V0.9.6 — Living title screen
 The menu uses the full shop illustration with a slowly rotating ceiling fan, a floating logo and simple start/continue actions. Progress details are compact and only visible for an existing save. The same save and new-store confirmation controls remain.
+
+## V0.9.7 — Coastal artwork-first menu
+The approved storefront illustration forms the whole menu, with two enamel-style buttons, a sound icon, a slowly turning verandah fan, a tiny sign sway and soft ocean glints. There is no era label, cash, shift or rating on this screen; the active game's HUD still shows progress. The wider illustrated coast is accessible through Manage → Growth → Explore the coast and from the business crossroads. It is a scenic world preview, not yet a navigable game area. New-store confirmation and existing campaign saves are unchanged. All animated title and world elements respect reduced motion.

@@ -421,3 +421,40 @@ button.hud-brand:active{transform:scale(.96)}
 .splash-footer .version{font-size:9px;text-shadow:0 1px #112c32;color:#cec8ae}
 @media(max-height:700px){.splash-controls{gap:7px;margin-bottom:max(11px,env(safe-area-inset-bottom))}.splash-logo{width:min(66%,195px)}.splash-controls .primary{min-height:46px}.splash-shade{background:linear-gradient(transparent 37%,#102c3610 51%,#102c367c 70%,#102b35f7 100%)}}
 @media(prefers-reduced-motion:reduce){.splash-fan-rotor{animation:none}}
+
+/* V0.9.7 — the illustrated shop frontage is the title; the coast is its world. */
+#menu.coastal-menu,#coastOverlay{display:block;padding:0;background:#244b53;overflow:hidden;isolation:isolate}
+.coastal-scene,.coastal-world-scene{position:absolute;top:50%;left:50%;width:max(100%,calc(100dvh * .66359));aspect-ratio:718/1082;transform:translate(-50%,-50%);pointer-events:none}
+.coastal-art{width:100%;height:100%;max-width:none;object-fit:fill;display:block}
+.verandah-fan{position:absolute;left:70.9%;top:42.65%;width:27%;height:auto;overflow:visible;transform:translate(-50%,-50%) scaleY(.235) rotate(-5deg);filter:drop-shadow(0 3px 3px #432f2580)}
+.verandah-rotor{transform-box:view-box;transform-origin:50% 50%;animation:verandahTurn 10s linear infinite}
+@keyframes verandahTurn{to{transform:rotate(360deg)}}
+.ocean-glint{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.surf-lines{opacity:0;animation:gentleSurf 5.5s ease-in-out infinite}
+@keyframes gentleSurf{0%,100%{opacity:.08;transform:translate(0,-1px)}48%{opacity:.64;transform:translate(2px,1px)}}
+#menu.hidden .verandah-rotor,#menu.hidden .surf-lines,#coastOverlay.hidden .surf-lines{animation-play-state:paused}
+.coastal-actions{position:absolute;z-index:2;left:50%;bottom:max(5.9%,calc(env(safe-area-inset-bottom) + 36px));width:min(62%,258px);transform:translateX(-50%);display:flex;flex-direction:column;gap:12px}
+.enamel-button{position:relative;isolation:isolate;min-height:48px;display:flex;align-items:center;justify-content:center;padding:8px 15px;border:2px solid #382b24;border-radius:12px;background:linear-gradient(#f9d884 0%,#a97532 15%,#e9bf5f 42%,#e5b76b 83%,#815027);box-shadow:0 3px 1px #322920b0,0 5px 7px #3f2d266e;color:#fff1d0;font:900 clamp(20px,5.2vw,24px)/1.06 Georgia,serif;letter-spacing:.025em;text-shadow:0 2px 1px #102a33;transition:transform .12s}
+.enamel-button:before{content:"";position:absolute;inset:3px;z-index:-1;border:1px solid #382c25;border-radius:8px;background:linear-gradient(155deg,#286777,#124853 60%,#153d4b);box-shadow:inset 0 1px 0 #99bdab85,inset 0 -1px 0 #0e2f3a}
+.enamel-button:after{content:"";position:absolute;inset:8px;pointer-events:none;background:radial-gradient(circle at 2px 2px,#f7d49c 0 1px,#483e2e 1.4px 2px,transparent 2.4px),radial-gradient(circle at calc(100% - 2px) 2px,#f7d49c 0 1px,#483e2e 1.4px 2px,transparent 2.4px),radial-gradient(circle at 2px calc(100% - 2px),#f7d49c 0 1px,#483e2e 1.4px 2px,transparent 2.4px),radial-gradient(circle at calc(100% - 2px) calc(100% - 2px),#f7d49c 0 1px,#483e2e 1.4px 2px,transparent 2.4px)}
+.enamel-button:active{transform:translateY(2px) scale(.985);box-shadow:0 1px 1px #322920b0}
+.enamel-icon{position:absolute;z-index:3;right:12px;bottom:max(12px,env(safe-area-inset-bottom));width:41px;height:41px;border:2px solid #eccb88;border-radius:9px;background:#1d4d56;box-shadow:0 2px 2px #3d2d23aa,0 0 0 1px #3b3028;color:#fff4d5;display:grid;place-items:center}
+.enamel-icon svg{width:24px;height:24px}.enamel-icon[aria-pressed="true"] .sound-muted,.enamel-icon[aria-pressed="false"] .sound-waves{display:none}
+#coastOverlay{z-index:140}
+.coastal-world-scene{width:max(100%,calc(100dvh * .66359))}
+.coast-back{position:absolute;left:50%;bottom:max(6%,env(safe-area-inset-bottom));width:min(56%,240px);translate:-50% 0;font-size:20px}
+.coast-preview{display:block;position:relative;width:100%;height:118px;margin:6px 0 12px;border:1px solid #ab8b5c;border-radius:7px;padding:0;overflow:hidden;box-shadow:0 2px 3px #4d341c44;background:#1b4b56}
+.coast-preview img{width:100%;height:100%;object-fit:cover;object-position:center 51%}
+.coast-preview span{position:absolute;bottom:0;left:0;right:0;text-align:left;padding:9px 11px;font-size:10px;font-weight:900;letter-spacing:.05em;color:#fff6de;background:linear-gradient(transparent,#163540e8 45%);text-shadow:0 1px #14292d}
+.coast-preview i{float:right;font-style:normal}.growth-card .coast-preview{height:76px;margin:5px 0}
+@media(max-height:700px){.coastal-actions{gap:9px;bottom:max(5.5%,calc(env(safe-area-inset-bottom) + 29px))}.enamel-button{min-height:44px;font-size:19px}.growth-card .coast-preview{height:60px}.coast-back{min-height:44px}}
+@media(prefers-reduced-motion:reduce){.verandah-rotor,.surf-lines{animation:none}}
+/* Keep the hand-painted OPEN sign and the gable in frame on tall phones. */
+.coastal-scene{left:0;width:max(100%,calc(100dvh * .55));height:max(100%,calc(min(100vw,480px) / .66359));aspect-ratio:auto;transform:translateY(-50%)}
+.coastal-world-scene{width:max(100%,calc(100dvh * .57));height:max(100%,calc(min(100vw,480px) / .66359));aspect-ratio:auto}
+.coast-world-logo{position:absolute;z-index:1;top:4.5%;left:50%;width:min(76%,310px);transform:translateX(-50%);filter:drop-shadow(0 2px 3px #27454c40);pointer-events:none}
+/* A feathered local art layer gives the hanging sign a tiny breeze-driven sway. */
+.open-sign-breeze{position:absolute;inset:0;background:url('assets/art-v097/storefront.webp') center/100% 100% no-repeat;mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);-webkit-mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);transform-origin:11.4% 37%;animation:signBreeze 7s ease-in-out infinite;pointer-events:none}
+@keyframes signBreeze{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.75deg)}}
+#menu.hidden .open-sign-breeze{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.open-sign-breeze{display:none}}

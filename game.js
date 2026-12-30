@@ -37,11 +37,7 @@ let money=0,rating=3.5,id=0,level=0,elapsed=0,spawned=0,lastSpawn=0,customers=[]
 const SAVE='saltwater-v09-campaign',LEGACY='saltwater-v08-campaign';
 const clamp=(n,a,b,def=a)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):def;
 try{saveData=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem(LEGACY));if(!saveData||!Number.isInteger(saveData.level)||saveData.level<0||saveData.level>17||!Number.isFinite(saveData.money)||!Number.isFinite(saveData.rating)||saveData.level>6&&!branches[saveData.businessPath])saveData=null}catch{}
-if(saveData){
- $('#continueGame').classList.remove('hidden');$('#startGame span').textContent='OPEN A NEW STORE';$('#startGame').classList.add('new-store');
- const title=branches[saveData.businessPath]?.name||'Saltwater General Store',where=saveData.phase==='complete'?'Business built':saveData.phase==='growth'?'Choose your business':saveData.phase==='report'?'Shift report':saveData.bonusMode?'Night Rush':'Shift '+(saveData.level+1);
- $('#saveSummary').innerHTML='<b>'+title+'</b><small>'+where+' · $'+Math.floor(clamp(saveData.money,0,99999999))+' cash · '+clamp(saveData.rating,0,7,3.5).toFixed(1)+' ★</small>';$('#saveSummary').classList.remove('hidden');
-}
+if(saveData)$('#continueGame').classList.remove('hidden');
 function saveCheckpoint(){saveSnapshot()}
 function saveSnapshot(){
  if(!hasSession||phase==='menu')return false;
@@ -247,7 +243,8 @@ function staffRows(box){
  }
 }
 function growthRows(box){
- box.innerHTML='<div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Three equally viable destinations · unlock after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div><div class="growth-stop future"><b>04 · FUTURE EXPANSIONS</b><small>New premises, patio, valet & new roles · planned</small></div></div>';
+ box.innerHTML='<button class="coast-preview" type="button"><img src="assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Three equally viable destinations · unlock after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div><div class="growth-stop future"><b>04 · FUTURE EXPANSIONS</b><small>New premises, patio, valet & new roles · planned</small></div></div>';
+ box.querySelector('.coast-preview').onclick=openCoast;
  if(!businessPath&&reportOpen&&level>=3&&level<5&&!bonusMode){const btn=document.createElement('button');btn.className='primary';btn.textContent='EARLY EXPANSION PERMIT · $250';btn.disabled=money<250||rating<4.4;btn.onclick=()=>{if(money<250||rating<4.4)return;money-=250;openGrowth()};box.append(btn);box.insertAdjacentHTML('beforeend','<small class="path-note">Requires a 4.4★ reputation. Spend earned shop cash to reach the crossroads up to two shifts early.</small>')}
 }
 function updateUpgradeUI(){
@@ -388,7 +385,14 @@ function resumeStore(){
  $('.hint').classList.toggle('hide',tickets.length>0||spawned>1);renderTickets();drawDrink();reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();updateHUD();updateUpgradeUI();saveSnapshot();if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
 }
 $('#continueGame').onclick=()=>{try{resumeStore()}catch(e){console.warn('Saved store could not be restored',e);say('SAVE COULD NOT BE RESTORED');}};
-$('#soundToggle').onclick=()=>{soundOn=!soundOn;$('#soundToggle').textContent='SOUND: '+(soundOn?'ON':'OFF');if(soundOn)tone(660)};
+$('#soundToggle').onclick=()=>{soundOn=!soundOn;$('#soundToggle').setAttribute('aria-pressed',String(soundOn));$('#soundToggle').setAttribute('aria-label','Sound '+(soundOn?'on':'off'));if(soundOn)tone(660)};
+let coastFocus=null;
+function openCoast(){coastFocus=document.activeElement;$('#coastOverlay').classList.remove('hidden');$('#closeCoast').focus({preventScroll:true})}
+function closeCoast(){$('#coastOverlay').classList.add('hidden');coastFocus?.focus({preventScroll:true});coastFocus=null}
+$('#crossroadsCoast').onclick=openCoast;
+$('#closeCoast').onclick=closeCoast;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#coastOverlay').classList.contains('hidden')){e.preventDefault();closeCoast()}});
+
 function loop(now){
  if(!gameStarted){frameRunning=false;return}if(paused){lastFrame=now;requestAnimationFrame(loop);return}
  const dt=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;elapsed+=dt;const sh=activeShift();

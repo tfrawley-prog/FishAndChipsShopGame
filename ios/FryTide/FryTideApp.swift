@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 @main
-struct SaltwaterApp: App {
+struct FryTideApp: App {
     var body: some Scene {
         WindowGroup {
             GameView()
@@ -76,7 +76,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         guard frame.isMainFrame, presentedViewController == nil else {
             completionHandler(false); return
         }
-        let alert = UIAlertController(title: "Saltwater", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Fry Tide", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: "Continue", style: .default) { _ in completionHandler(true) })
         present(alert, animated: true)
@@ -87,7 +87,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
         guard frame.isMainFrame, presentedViewController == nil else {
             completionHandler(); return
         }
-        let alert = UIAlertController(title: "Saltwater", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Fry Tide", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
         present(alert, animated: true)
     }
@@ -99,7 +99,7 @@ final class GameController: UIViewController, WKNavigationDelegate, WKUIDelegate
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
         if (error as NSError).code != NSURLErrorCancelled {
-            showProblem("Saltwater could not open. Try closing and opening the app again.")
+            showProblem("Fry Tide could not open. Try closing and opening the app again.")
         }
     }
 

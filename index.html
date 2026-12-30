@@ -6,14 +6,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'none'; worker-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.10.0</title>
-<link rel="stylesheet" href="style.css?v=100">
+<title>Fry Tide · V0.10.1</title>
+<link rel="stylesheet" href="style.css?v=101">
 </head>
 <body>
 <div id="app">
-  <div id="menu" class="overlay splash-menu coastal-menu" aria-label="Saltwater General Store main menu">
+  <div id="menu" class="overlay splash-menu coastal-menu" aria-label="Fry Tide main menu">
     <div class="coastal-world-scene" aria-hidden="true">
-      <img class="coastal-art" src="assets/art-v097/coastal-world.webp" alt="">
+      <img class="coastal-art" src="assets/art-v101/coastal-world.webp" alt="">
       <svg class="ocean-glint world-surf" viewBox="0 0 718 1082" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <g class="surf-lines" fill="none" stroke="#fff8dd" stroke-linecap="round">
           <path d="M454 385 Q515 387 565 389 T716 392" stroke-width="2.2"/>
@@ -28,7 +28,7 @@
         </g></g>
       </svg>
     </div>
-    <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
+    <img class="coast-world-logo" src="assets/art-v101/logo.webp" alt="Fry Tide">
     <div class="coastal-actions">
       <button id="continueGame" class="enamel-button hidden"><span>CONTINUE</span></button>
       <button id="startGame" class="enamel-button"><span>NEW STORE</span></button>
@@ -37,9 +37,9 @@
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 10h5l6-5v18l-6-5H4z" fill="currentColor"/><g class="sound-waves" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M18 9q6 5 0 10"/><path d="M21 5q10 9 0 18"/></g><path class="sound-muted" d="m19 10 7 8m0-8-7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
   </div>
-  <div id="coastOverlay" class="overlay coast-overlay hidden" role="dialog" aria-modal="true" aria-label="The Saltwater coast">
+  <div id="coastOverlay" class="overlay coast-overlay hidden" role="dialog" aria-modal="true" aria-label="The Fry Tide coast">
     <div class="coastal-world-scene" aria-hidden="true">
-      <img class="coastal-art" src="assets/art-v097/coastal-world.webp" alt="" loading="lazy">
+      <img class="coastal-art" src="assets/art-v101/coastal-world.webp" alt="" loading="lazy">
       <svg class="ocean-glint world-surf" viewBox="0 0 718 1082" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
         <g class="surf-lines" fill="none" stroke="#fff8dd" stroke-linecap="round">
           <path d="M454 385 Q515 387 565 389 T716 392" stroke-width="2.2"/>
@@ -54,7 +54,7 @@
         </g></g>
       </svg>
     </div>
-    <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
+    <img class="coast-world-logo" src="assets/art-v101/logo.webp" alt="Fry Tide">
     <button id="closeCoast" class="enamel-button coast-back"><span>← BACK</span></button>
   </div>
 
@@ -68,13 +68,13 @@
       <div class="manager-content">
         <div id="managerHome" class="manager-home" data-tabs="manage">
           <div class="pause-banner">
-            <img src="assets/art-v098/storefront.webp" alt="">
+            <img src="assets/art-v101/storefront.webp" alt="">
           </div>
           <div class="manager-grid">
             <button data-tab="equipment" class="manager-tile tile-kitchen"><div class="tile-art"><img src="assets/art-v07/equipment-chips.webp" alt=""><img src="assets/art-v07/equipment-burger.webp" alt=""></div><b>Kitchen</b><small>Upgrade equipment</small><i>›</i></button>
             <button data-tab="staff" class="manager-tile tile-staff"><div class="tile-art"><img src="assets/art-v07/npc-local.webp" alt=""><img src="assets/art-v07/npc-tradie.webp" alt=""></div><b>Staff</b><small>Hire help</small><i>›</i></button>
-            <button data-tab="building" class="manager-tile tile-building"><div class="tile-art tile-scene"><img src="assets/art-v098/storefront.webp" alt=""></div><b>Build shop</b><small>Make it yours</small><i>›</i></button>
-            <button data-tab="growth" class="manager-tile tile-growth"><div class="tile-art tile-scene"><img src="assets/art-v097/coastal-world.webp" alt=""></div><b>Growth</b><small>Explore the coast</small><i>›</i></button>
+            <button data-tab="building" class="manager-tile tile-building"><div class="tile-art tile-scene"><img src="assets/art-v101/storefront.webp" alt=""></div><b>Build shop</b><small>Make it yours</small><i>›</i></button>
+            <button data-tab="growth" class="manager-tile tile-growth"><div class="tile-art tile-scene"><img src="assets/art-v101/coastal-world.webp" alt=""></div><b>Growth</b><small>Explore the coast</small><i>›</i></button>
             <button data-tab="store" id="testStoreTab" class="manager-tile tile-store"><div class="tile-art"><img src="assets/art-v07/coin.webp" alt=""><img src="assets/art-v07/star.webp" alt=""></div><div><b>Shop</b><small>Cash &amp; upgrade packs</small></div><i>›</i></button>
           </div>
         </div>
@@ -92,7 +92,7 @@
 
   <div id="gameOver" class="overlay hidden">
     <div class="menu-card">
-      <img class="hero-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
+      <img class="hero-logo" src="assets/art-v101/logo.webp" alt="Fry Tide">
       <div class="menu-kicker">THE REVIEWS ARE IN</div>
       <h1>SHOP CLOSED</h1>
       <p id="gameOverStats"></p>
@@ -128,7 +128,7 @@
       <div class="menu-kicker">YOUR SHOP · YOUR FUTURE</div>
       <h2>Choose your business</h2>
       <p class="upgrade-sub">The little shop is ready for its next chapter. All three routes keep the same coastal heart.</p>
-      <button id="crossroadsCoast" class="coast-preview" type="button"><img src="assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div id="pathChoices"></div>
+      <button id="crossroadsCoast" class="coast-preview" type="button"><img src="assets/art-v101/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div id="pathChoices"></div>
       <small class="path-note">Your choice shapes the next 12 shifts, menu demand and service style.</small><button id="growthMenu" class="text-button main-menu-link">SAVE &amp; MAIN MENU</button>
     </div>
   </div>
@@ -141,13 +141,13 @@
     </div>
   </div>
   <header>
-    <button id="mainMenuBtn" class="hud-brand" aria-label="Save and return to main menu" title="Main menu"><img src="assets/art-v07/logo.webp" alt="Saltwater"><span>MENU</span></button>
+    <button id="mainMenuBtn" class="hud-brand" aria-label="Save and return to main menu" title="Main menu"><img src="assets/art-v101/logo.webp" alt="Fry Tide"><span>MENU</span></button>
     <div class="hud-box"><span class="hud-label">CASH</span><b class="cash">$<span id="money">0</span></b></div>
     <div class="hud-box"><span class="hud-label" id="ratingLabel">RATING</span><b class="rating"><img src="assets/art-v07/star.webp" alt=""> <span id="rating">3.5</span></b></div>
     <div class="hud-box"><span class="hud-label" id="shiftLabel">SHIFT 1</span><b id="clock">9:00</b></div>
   </header>
 
-  <main id="shop" aria-label="Saltwater shop floor">
+  <main id="shop" aria-label="Fry Tide shop floor">
     <div class="art-backdrop"></div><div class="renovation-trim"></div><div id="shopPlaque" class="renovation-plaque"></div>
     <div class="hint">TAP THE CUSTOMER AT THE COUNTER</div>
     <div class="table-marker t1">1</div><div class="table-marker t2">2</div><div id="floor"></div>
@@ -171,7 +171,7 @@
       <div class="station-info"><span class="status-light"></span><b>BURGER GRILL</b><strong>0/2</strong><span class="unit-cost">$2 / portion</span><small>tap load · swipe ↓</small><div class="bar"><i></i></div></div>
     </div>
     <button id="drink" aria-label="Serve a drink">
-      <div class="station-art"><div class="drink-rig"><img class="equipment" src="assets/art-v07/equipment-drink.webp" alt=""><span class="drink-pour"></span><img class="drink-cup" src="assets/art-v07/drink.webp" alt=""></div></div>
+      <div class="station-art"><div class="drink-rig"><img class="equipment" src="assets/art-v07/equipment-drink.webp" alt=""><span class="drink-pour"></span><img class="drink-cup" src="assets/art-v101/drink.webp" alt=""></div></div>
       <div class="station-info"><span class="status-light"></span><b>COLD DRINKS</b><strong id="drinkCount">0</strong><small id="drinkAction">TAP TO POUR</small><div class="bar drink-bar"><i></i></div></div>
     </button>
   </section>
@@ -194,10 +194,10 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=100"></script>
-<script src="navigation.js?v=100"></script>
-<script src="store.js?v=100"></script>
-<script src="save.js?v=100"></script>
-<script src="game.js?v=100"></script>
+<script src="growth.js?v=101"></script>
+<script src="navigation.js?v=101"></script>
+<script src="store.js?v=101"></script>
+<script src="save.js?v=101"></script>
+<script src="game.js?v=101"></script>
 </body>
 </html>

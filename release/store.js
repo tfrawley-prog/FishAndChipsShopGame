@@ -13,8 +13,8 @@ const renovations=[
 // interiors use the original footprint so customer routing remains correct.
 const venueArtwork=Object.fromEntries(['starter','original','cafe','premium'].map(path=>[
  path,renovations.map((_,tier)=>({
-  interior:'../assets/art-v07/shop.webp',
-  exterior:path==='starter'||path==='original'?'../assets/art-v100/original-stage-'+tier+'.webp':'../assets/art-v09/venue-'+path+'.webp'
+  interior:'../assets/art-v101/shop.webp',
+  exterior:path==='starter'||path==='original'?'../assets/art-v101/original-stage-'+tier+'.webp':'../assets/art-v101/venue-'+path+'.webp'
  }))
 ]));
 const trimFinishes={
@@ -75,7 +75,7 @@ function studioNav(){
  return '<nav class="studio-nav" aria-label="Shop views">'+Object.entries({overview:'Overview',exterior:'Outside',interior:'Inside',kitchen:'Kitchen'}).map(([key,label])=>'<button type="button" data-view="'+key+'" aria-pressed="'+(venuePreview===key)+'" class="'+(venuePreview===key?'active':'')+'">'+label+'</button>').join('')+'</nav>';
 }
 function buildingRows(box){
- const name=branches[businessPath]?.name||'Saltwater General Store',v=currentVenue(),color=trimColor();
+ const name=branches[businessPath]?.name||'Fry Tide',v=currentVenue(),color=trimColor();
  if(!['overview','exterior','interior','kitchen'].includes(venuePreview))venuePreview='overview';
  box.innerHTML=studioNav();
  if(venuePreview==='overview'){

@@ -1,4 +1,4 @@
-# Saltwater General Store — first release candidate (0.10.0)
+# Fry Tide — first release candidate (0.10.1)
 **Status: browser candidate tested; App Store submission is gated on native build/device testing, final assets and billing decisions.**
 
 ## Scope
@@ -21,16 +21,19 @@ Implemented:
 
 ## Payment design before enabling purchases
 The release remains fully playable without any purchase. If optional in-app purchases ship with 1.0:
-- Use StoreKit 2 with real App Store Connect product IDs/prices; display the localized price and exactly what is included. Suggested IDs (provisional): `com.saltwatergeneralstore.cash500`, `cash2500`, `cash10000` consumables; expansion/cosmetic non-consumables only when that content exists. Do not charge for unfinished features. No direct rating purchases.
+- Use StoreKit 2 with real App Store Connect product IDs/prices; display the localized price and exactly what is included. Suggested IDs (provisional): `com.tfrawley.coastalstore.cash500`, `cash2500`, `cash10000` consumables; expansion/cosmetic non-consumables only when that content exists. Do not charge for unfinished features. No direct rating purchases.
 - Verify StoreKit signed transactions using the platform verification result. Reject unverified results, unexpected product IDs, app/environment mismatches; do not trust a web message or local save as proof. Ensure a durable atomic transaction/grant journal keyed by transaction ID; never grant twice. Finish a transaction only after a durable grant. Handle pending, cancelled, interrupted, refund/revocation, offline and reconciliation cases. For consumables, robust restoration/cross-device guarantees require a carefully designed ledger; a local web save is not enough. Do not collect card information.
 - Add Restore Purchases for restorable items, check entitlements at launch and on transaction updates. Provide purchase help. Test on StoreKit local environment, sandbox and TestFlight; do not use mock grants in production.
 - If the first TestFlight is free with no IAP, no shop buttons pretending that real purchases exist. Add IAP in a subsequent approved build only after the above work is finished. 
 
+## Branding clearance
+Fry Tide is the approved working name for testing. Preliminary exact-text Australian and US trademark searches did not reveal an exact match, but an existing Philippine takeaway uses FRYTIDE. This is not global legal clearance; complete a professional trademark and artwork review before commercial distribution. No affiliation with the takeaway is intended.
+
 ## App Store listing draft
-**Name:** Saltwater General Store (check availability / rights before submitting)
+**Working name:** Fry Tide (testing only; formal clearance required before commercial release)
 **Subtitle:** Cook, serve & grow your shop
 **Category:** Games / Simulation; secondary Casual if appropriate.
-**Description:** Start with a little fish-and-chip shop on the Australian coast and turn it into a thriving local institution. Tap to load the fryers, swipe to cook, serve hungry customers and watch your reputation grow. Invest your earnings in kitchen equipment, hire help as you master each role, and renovate your own corner store. Work through 18 increasingly busy shifts, earn bonus night rushes and aim for the Saltwater Legend award. Play at your own pace with no account or forced advertising.
+**Description:** Start with a little fish-and-chip shop on the Australian coast and turn it into a thriving local institution. Tap to load the fryers, swipe to cook, serve hungry customers and watch your reputation grow. Invest your earnings in kitchen equipment, hire help as you master each role, and renovate your own corner store. Work through 18 increasingly busy shifts, earn bonus night rushes and aim for the Fry Tide Legend award. Play at your own pace with no account or forced advertising.
 **Promotional text:** A little seaside shop. A lot of hungry locals. Build your coastal business, one order at a time.
 **Keywords:** cooking,restaurant,tycoon,food,fish,chips,cozy,coastal,shop,cafe,simulation
 **Screenshots to capture on actual supported devices:** title scene, first order, two simultaneous cooking stations, shift results, build studio renovation preview. Do not use mockups of expansion gameplay that does not exist.

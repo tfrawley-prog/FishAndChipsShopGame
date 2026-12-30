@@ -1,7 +1,7 @@
-// Saltwater V0.9: authored expansion chapters. Each route has twelve distinct shift briefs.
+// Fry Tide V0.9: authored expansion chapters. Each route has twelve distinct shift briefs.
 // No real-money payment or entitlement is implemented; every item uses earned game cash.
 const branches={
- original:{name:'Saltwater Original',subtitle:'The legendary corner store',price:1.04,service:0,image:'venue-original.webp',desc:'Bulk takeaway orders, local regulars, beach crowds. Keep the shop that started it all.',events:[
+ original:{name:'Fry Tide Original',subtitle:'The legendary corner store',price:1.04,service:0,image:'venue-original.webp',desc:'Bulk takeaway orders, local regulars, beach crowds. Keep the shop that started it all.',events:[
  ['Sunday locals','LOCALS',550,12,'fish'],['Fishing competition','FISHING',650,14,'fish'],['School holidays','HOLIDAYS',690,15,'chips'],['Surf club lunch','SURF CLUB',705,16,'burger'],['Coach arrives','COACH',780,17,'mix'],['Footy finals','FOOTY',930,18,'burger'],['Friday fish night','FISH NIGHT',1000,18,'fish'],['Beach festival','FESTIVAL',680,19,'mix'],['Tourist bus','BUS TOUR',850,20,'chips'],['Local legends','LEGENDS',720,20,'mix'],['Summer carnival','CARNIVAL',900,21,'mix'],['Iconic corner store','LEGENDARY',1000,22,'fish']]},
 
 };

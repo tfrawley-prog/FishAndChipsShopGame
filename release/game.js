@@ -35,6 +35,7 @@ const cfg=Object.fromEntries(defs.map(d=>[d.kind,{cap:d.cap[0],cook:d.cook[0],gr
 const stations={}; $$('.station').forEach(el=>stations[el.dataset.kind]={el,kind:el.dataset.kind,qty:0,state:'idle',started:0,readyAt:0});
 let money=0,rating=3.5,id=0,level=0,elapsed=0,spawned=0,lastSpawn=0,customers=[],tickets=[],gameStarted=false,paused=false,reportOpen=false,lastFrame=0,stats={},totalServed=0,soundOn=true,tutorialActive=false,tutorialStep=0,tutorialCustomer=null,saveData=null,frameRunning=false;
 const RELEASE_BUILD=true;
+// Preserve legacy storage keys so existing shops survive the visual rebrand.
 const SAVE=RELEASE_BUILD?'saltwater-release-v1':'saltwater-v09-campaign',BACKUP=SAVE+'-backup',LEGACY=RELEASE_BUILD?null:'saltwater-v08-campaign',PREFS=SAVE+'-sound';
 let expectedSave=null,backupAt=-Infinity,storageConflict=false,storageBlocked=false;
 function storageMessage(message){const el=$('#storageNotice');el.textContent=message;el.classList.toggle('hidden',!message)}
@@ -206,7 +207,7 @@ function exit(c){c.stage='exit';c.slot=-1;c.el.classList.remove('counter','angry
 }
 function renderTickets(){const previousScroll=ticketsEl.scrollLeft;ticketsEl.innerHTML='';if(!tickets.length)ticketsEl.innerHTML='<div class="empty"><span>ORDER DOCKETS</span>No open orders.</div>';
  for(const t of tickets){let d=document.createElement('div');d.className='ticket'+(isReady(t)?' ready':'');d.dataset.id=t.id;const total=Object.values(t.need).reduce((a,b)=>a+b,0),done=Object.entries(t.need).reduce((s,[k,n])=>s+Math.min(n,t.done[k]||0),0);
- const items=Object.entries(t.need).map(([k,n])=>{const left=Math.max(0,n-(t.done[k]||0));return '<div class="ticket-item '+(!left?'done':'')+'" aria-label="'+k+' '+left+' remaining"><img src="'+art+k+'.webp" alt="'+k+'"><div class="counts">'+(left?'×'+left:'✓')+'</div></div>'}).join('');
+ const items=Object.entries(t.need).map(([k,n])=>{const left=Math.max(0,n-(t.done[k]||0));return '<div class="ticket-item '+(!left?'done':'')+'" aria-label="'+k+' '+left+' remaining"><img src="'+((k==='chips'||k==='drink')?'../assets/art-v101/':art)+k+'.webp" alt="'+k+'"><div class="counts">'+(left?'×'+left:'✓')+'</div></div>'}).join('');
  d.innerHTML='<div class="ticket-title"><b>#'+String(t.id).padStart(2,'0')+'</b><span>'+(t.customer.table?'T'+(t.customer.slot-5)+' · ':'')+t.customer.person[1]+'</span></div><div class="ticket-items">'+items+'</div>'+'<div class="ticket-patience"><i></i></div>';ticketsEl.append(d)}ticketsEl.scrollLeft=previousScroll;
 }
 function isReady(t){return Object.entries(t.need).every(([k,n])=>(t.done[k]||0)>=n)}
@@ -291,7 +292,7 @@ function staffRows(box){
  }
 }
 function growthRows(box){
- box.innerHTML='<button class="coast-preview" type="button"><img src="../assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Unlock the next chapter after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div></div>';
+ box.innerHTML='<button class="coast-preview" type="button"><img src="../assets/art-v101/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Unlock the next chapter after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div></div>';
  box.querySelector('.coast-preview').onclick=openCoast;
  if(!businessPath&&reportOpen&&level>=3&&level<5&&!bonusMode){const btn=document.createElement('button');btn.className='primary';btn.textContent='EARLY EXPANSION PERMIT · $250';btn.disabled=money<250||rating<4.4;btn.onclick=()=>{if(money<250||rating<4.4)return;money-=250;openGrowth()};box.append(btn);box.insertAdjacentHTML('beforeend','<small class="path-note">Requires a 4.4★ reputation. Spend earned shop cash to reach the crossroads up to two shifts early.</small>')}
 }
@@ -313,7 +314,7 @@ $$('#managerHome button[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==
 $('#managerBack').onclick=()=>selectTab('manage','home');
 function openGrowth(){
  $('#upgradeOverlay').classList.add('hidden');manageReturnToReport=false;phase='growth';hasSession=true;level=6;bonusMode=false;reportOpen=false;paused=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.remove('hidden');$('#app').classList.add('paused');const box=$('#pathChoices');box.innerHTML='';
- for(const [key,b] of Object.entries(branches)){if(RELEASE_BUILD&&key!=='original')continue;const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="../assets/art-v09/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
+ for(const [key,b] of Object.entries(branches)){if(RELEASE_BUILD&&key!=='original')continue;const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="../assets/art-v101/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
 }
 function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=d.cap.length-1||availableCash()<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();saveSnapshot();buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
 function openManager(fromReport=false){
@@ -344,7 +345,7 @@ function beginShift(n,tut=false){
  phase='shift';hasSession=true;reportSummary=null;level=n;setShopStyle();elapsed=0;shiftOrders=plan(activeShift(),rating,n);lastSpawn=-99999;spawned=0;spawnRetry=0;motionOwner=null;stats={served:0,missed:0,quick:0,streak:0,bestStreak:0,burns:0,waste:0,donated:0,angry:0,bumps:0,revenue:0,serviceTime:0,ingredients:0,staffUsed:new Set()};drinkQueue=0;drinkDue=0;staffNext={};customers=[];tickets=[];floor.innerHTML='';renderTickets();for(const s of Object.values(stations))resetStation(s);tutorialActive=tut;tutorialStep=0;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');$('.hint').classList.remove('hide');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.add('hidden');$('#menu').classList.add('hidden');reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();for(const d of staffDefs)if(usingStaff(d.kind))stats.staffUsed.add(d.kind);Object.values(stations).forEach(drawStation);drawDrink();updateHUD();say(bonusMode?'BONUS · NIGHT RUSH!':'SHIFT '+(n+1)+' · '+activeShift().name.toUpperCase(),1800);spawn();lastSpawn=0;saveSnapshot();
  if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
 }
-const prestigeNames=['Coastal Award','Coastal Icon','Saltwater Legend'];
+const prestigeNames=['Coastal Award','Coastal Icon','Fry Tide Legend'];
 function evaluatePrestige(success,profit){
  if(bonusMode||level<6)return null;
  const previous=prestige,eligible=success>=.95&&stats.served>0&&stats.quick/stats.served>=.72&&stats.burns===0&&(stats.waste+(stats.donated||0))<=2&&profit>0&&rating>=4.8+prestige;
@@ -359,9 +360,9 @@ function evaluatePrestige(success,profit){
 function prestigeMessage(review){
  const el=$('#prestigeReport'),detail=$('#prestigeDetails');el.classList.add('hidden');detail.textContent='';
  if(level<6&&!prestige)return;
- if(review?.type==='award'){el.classList.remove('hidden');el.dataset.tier=String(prestige);el.innerHTML='<b>✦ '+(review.to===1?'SIX-STAR COASTAL ICON':'SEVEN-STAR SALTWATER LEGEND')+' ✦</b><small>Coastal excellence award earned!</small>';return}
+ if(review?.type==='award'){el.classList.remove('hidden');el.dataset.tier=String(prestige);el.innerHTML='<b>✦ '+(review.to===1?'SIX-STAR COASTAL ICON':'SEVEN-STAR FRY TIDE LEGEND')+' ✦</b><small>Coastal excellence award earned!</small>';return}
  if(review?.type==='loss'){el.classList.remove('hidden');el.dataset.tier=String(prestige);el.innerHTML='<b>COASTAL AWARD UNDER REVIEW</b><small>Build up your service again.</small>';return}
- if(prestige===2){detail.textContent='Seven-star Saltwater Legend • Keep up exceptional service.';return}
+ if(prestige===2){detail.textContent='Seven-star Fry Tide Legend • Keep up exceptional service.';return}
  detail.textContent='Coastal award progress '+excellenceStreak+'/'+(prestige===0?3:4)+' outstanding profitable shifts. Serve ≥95%, ≥72% quickly, no burnt batches and ≤2 excess portions.';
 }
 function finishShift(){

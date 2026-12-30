@@ -1,4 +1,4 @@
-# Saltwater General Store — V0.7 Coastal Art Update
+# Fry Tide — Coastal Shop Game
 
 A portrait-first browser game set in a nostalgic Australian fish-and-chip shop, summer 1997.
 
@@ -32,7 +32,7 @@ Six authored shifts progress from quiet opening to Saturday beach rush. Click a 
 - During a shift, the wallet reserves accrued ingredient costs, wages and overhead so equipment buyers cannot spend those liabilities.
 
 ## V0.9.1 — Coastal excellence
-Five stars is excellent service. After choosing a business path, earn six-star Coastal Icon status by completing three consecutive exceptional profitable shifts, then seven-star Saltwater Legend status with four more. Service, speed, food quality, waste and reputation all count; a poor shift can cost you an award. Elite reputation increases potential footfall and arrival pace. Prestige and progress save with the store; bonus rounds never progress or damage the award. No purchase can unlock an award.
+Five stars is excellent service. After choosing a business path, earn six-star Coastal Icon status by completing three consecutive exceptional profitable shifts, then seven-star Fry Tide Legend status with four more. Service, speed, food quality, waste and reputation all count; a poor shift can cost you an award. Elite reputation increases potential footfall and arrival pace. Prestige and progress save with the store; bonus rounds never progress or damage the award. No purchase can unlock an award.
 
 ## V0.9.2 — Couch-friendly
 - Customer pathfinding actively keeps guests separated, accounts for the shop furniture, reserves waiting spots and yields around moving guests. Angry customers can react to a near-bump and damage reputation.
@@ -49,7 +49,7 @@ Five stars is excellent service. After choosing a business path, earn six-star C
 - **Development only:** `TEST_STORE` is explicitly enabled for this prototype. Before production distribution disable/remove mock grants and use a verified StoreKit entitlement flow; never treat local test grants as real purchases.
 
 ## V0.9.4 — Save and return
-Tap the Saltwater logo during gameplay to pause and confirm returning to the main menu. Cancel resumes the exact shift. Confirm saves before returning; Continue resumes the active store. Reports, business selection and management also have a confirmed return control.
+Tap the Fry Tide logo during gameplay to pause and confirm returning to the main menu. Cancel resumes the exact shift. Confirm saves before returning; Continue resumes the active store. Reports, business selection and management also have a confirmed return control.
 
 ## V0.9.5 — Automatic meal delivery
 All finished orders are served automatically, including dine-in tables. The optional waiter earns additional table tips; the normal kitchen and cash mechanics remain the same. Fully completed dockets in older saves are served on resume.
@@ -75,3 +75,6 @@ The early shop no longer displays a service bell. The current café has a decora
 The original tester URL remains available with the existing campaign and free prototype grants. The separate [player candidate](https://tfrawley-prog.github.io/FishAndChipsShopGame/release/) starts a clean original-store campaign, includes 18 authored shifts, removes all tester-only grant code and unfinished route choices, and adds the four illustrated renovation exteriors. Save data is validated, has a last-good checkpoint, and displays recovery or save-failure warnings. Simultaneous open tabs no longer silently overwrite another active store. The game does not collect accounts, analytics, payment details or personal data.
 
 Build via `python3 tools/build_release.py`. Run browser tests against a local server (see tests). For native iPhone preparation, `python3 tools/package_ios.py` produces a self-contained Xcode source ZIP. Real-device native QA, signing, final icon/policy/support contact and verified StoreKit integration remain required before App Store release. See [RELEASE.md](RELEASE.md).
+
+## V0.10.1 — Fry Tide rebrand
+New title, signage, shop artwork, icon and iOS project name. Existing browser saves retain their internal keys for backward compatibility; gameplay and release scope are unchanged.

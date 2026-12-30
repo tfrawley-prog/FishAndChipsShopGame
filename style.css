@@ -11,7 +11,7 @@ header{display:grid;grid-template-columns:1.15fr 1fr .8fr 1fr;gap:5px;align-item
 .hud-box{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border:1px solid #527078;background:linear-gradient(#284753,#142a36);border-radius:6px;box-shadow:inset 0 1px #ffffff19,0 2px 1px #0009;color:#f8f2dc}
 .hud-label{font-size:7px;letter-spacing:.13em;font-weight:800;color:#b8c7c3}.hud-box b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1;font-weight:900}.hud-box .cash{color:#f5c65e}.rating{display:flex;gap:3px;align-items:center}.rating img{height:18px;width:18px;object-fit:contain}
 #shop{position:relative;min-height:0;overflow:hidden;background:#c29d70;border-bottom:2px solid #2c1b0d}
-.art-backdrop{position:absolute;inset:0;background:url('assets/art-v07/shop.webp') center/100% 100% no-repeat;pointer-events:none}
+.art-backdrop{position:absolute;inset:0;background:url('assets/art-v101/shop.webp') center/100% 100% no-repeat;pointer-events:none}
 .art-backdrop:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -3px 8px #41281555,inset 0 1px 6px #1d130d40}
 #floor{position:absolute;inset:0 0 0;isolation:isolate}
 .hint{z-index:9;position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#fff9e8ee;border:1px solid #6f513b;border-radius:5px;padding:5px 8px;box-shadow:0 2px 6px #38261588;color:#244349;font-size:9px;font-weight:900;letter-spacing:.025em;white-space:nowrap;pointer-events:none;transition:opacity .25s}
@@ -81,13 +81,13 @@ footer button.active{border-color:#c9a76a;background:linear-gradient(#eee0b8,#d0
 #upgradeBtn{flex:1.25;color:#f8e9c0;border-color:#b79556;background:linear-gradient(#34717d,#285260)}#upgradeBtn span{color:#e3b35e;font-size:14px}
 #toast{position:absolute;z-index:130;left:50%;bottom:calc(clamp(172px,26dvh,236px) + max(45px,calc(42px + env(safe-area-inset-bottom))) + 12px);transform:translate(-50%,8px);max-width:94%;width:max-content;text-align:center;background:#fff5d8;color:#1c3a3c;border:1px solid #8b6741;border-radius:6px;box-shadow:0 3px 8px #1a211e8c;padding:8px 12px;font-weight:900;font-size:11px;opacity:0;pointer-events:none;transition:.2s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.overlay{position:absolute;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#2433314a,#102c32aa 55%,#112a32d9),url('assets/art-v07/shop.webp') center/cover no-repeat;transition:opacity .2s,visibility .2s}
+.overlay{position:absolute;inset:0;z-index:100;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#2433314a,#102c32aa 55%,#112a32d9),url('assets/art-v101/shop.webp') center/cover no-repeat;transition:opacity .2s,visibility .2s}
 .overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
 .menu-card,.upgrade-card{width:100%;max-width:374px;text-align:center;background:linear-gradient(145deg,#fff8e6f5,#e8d8b6f6);padding:18px 17px 16px;border:2px solid #fff1c9;outline:1px solid #614d36;border-radius:12px;box-shadow:0 10px 30px #0d221fc8,inset 0 0 0 3px #bda47a80;position:relative}
 .hero-logo{width:min(100%,310px);height:clamp(85px,17dvh,156px);object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 2px 1px #233b3944)}
 .menu-kicker{display:flex;align-items:center;justify-content:center;gap:9px;color:#58645c;font-size:8px;letter-spacing:.13em;font-weight:800;white-space:nowrap}
 .menu-kicker span{height:1px;flex:1;background:#bba47c}
-.menu-postcard{height:clamp(58px,12dvh,108px);margin:12px 0 8px;background:url('assets/art-v07/coastal-panorama.webp') center/cover;border:3px solid #fff5d8;outline:1px solid #a38a67;border-radius:4px;box-shadow:0 2px 4px #46342360}
+.menu-postcard{height:clamp(58px,12dvh,108px);margin:12px 0 8px;background:url('assets/art-v101/coastal-world.webp') center/cover;border:3px solid #fff5d8;outline:1px solid #a38a67;border-radius:4px;box-shadow:0 2px 4px #46342360}
 .menu-card h1,.upgrade-card h2{font-size:25px;font-family:Georgia,serif;color:#234953;margin:10px 0}
 .menu-card p,.upgrade-sub{font:italic 15px/1.35 Georgia,serif;color:#5b5342;margin:11px 0 14px}
 .primary,.secondary{width:100%;min-height:47px;padding:10px 14px;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:9px;border:1px solid #25473f;border-radius:6px;box-shadow:inset 0 1px #ffffff44,0 3px 0 #294c45;font-size:13px;font-weight:900;letter-spacing:.06em;background:linear-gradient(#4fae56,#247e45);color:#fff8dd;text-shadow:0 1px #132b2880}
@@ -241,9 +241,9 @@ html,body{overflow:hidden}
 }
 .report-costs{font-size:9px;font-weight:700;color:#625e4b;margin:-3px 0 8px;text-align:center}
 /* Main menu: coastal postcard, original sign and a glimpse of the three futures. */
-#menu{background:linear-gradient(180deg,#0e292a55,#102d36ba 75%,#10252de8),url('assets/art-v07/shop.webp') center/cover no-repeat;padding:17px}
+#menu{background:linear-gradient(180deg,#0e292a55,#102d36ba 75%,#10252de8),url('assets/art-v101/shop.webp') center/cover no-repeat;padding:17px}
 .menu-v09{padding:13px 14px 11px;background:linear-gradient(145deg,#fff4d8,#ead5ac);border:2px solid #fff1c4;outline:1px solid #7a5838;border-radius:13px;box-shadow:0 10px 35px #071a21d6,inset 0 0 0 3px #c9b08882;max-height:calc(100dvh - 34px);overflow:auto;touch-action:pan-y}
-.menu-hero{position:relative;display:grid;place-items:center;background:linear-gradient(0deg,#13313c77,transparent 65%),url('assets/art-v07/coastal-panorama.webp') center/cover;border:2px solid #fff7e0;outline:1px solid #a78559;border-radius:7px;margin:9px 0 11px;min-height:140px;height:clamp(140px,23dvh,212px);overflow:hidden;box-shadow:0 3px 6px #62482b45}
+.menu-hero{position:relative;display:grid;place-items:center;background:linear-gradient(0deg,#13313c77,transparent 65%),url('assets/art-v101/coastal-world.webp') center/cover;border:2px solid #fff7e0;outline:1px solid #a78559;border-radius:7px;margin:9px 0 11px;min-height:140px;height:clamp(140px,23dvh,212px);overflow:hidden;box-shadow:0 3px 6px #62482b45}
 .menu-v09 .hero-logo{width:91%;height:auto;max-height:80%;margin:0;filter:drop-shadow(0 3px 3px #162c37aa)}
 .menu-hero-caption{position:absolute;bottom:6px;background:#153b46df;color:#fff0c6;border:1px solid #c9a574;border-radius:3px;padding:4px 7px;font-size:7px;letter-spacing:.14em;font-weight:900}
 .menu-v09 h1{font:900 clamp(23px,6vw,33px)/.99 Georgia,serif;color:#194853;letter-spacing:-.04em;margin:12px 0 6px}.menu-v09 p{font:italic 13px Georgia,serif;margin:7px 0 10px;color:#6b543a}
@@ -265,7 +265,7 @@ html,body{overflow:hidden}
 #floor{z-index:3}
 #counter{z-index:4}
 #reservedCosts:empty{display:none}#reservedCosts:not(:empty){margin:5px 0;color:#6a6048}
-.menu-hero{background:linear-gradient(0deg,#1029307a,transparent 45%),url('assets/art-v09/venue-original.webp') center 44%/cover}
+.menu-hero{background:linear-gradient(0deg,#1029307a,transparent 45%),url('assets/art-v101/venue-original.webp') center 44%/cover}
 .menu-v09 .menu-hero .hero-logo{position:absolute;bottom:18px;left:8px;width:52%;max-height:65%;height:auto;filter:drop-shadow(0 2px 3px #102327d9)}
 .menu-hero-caption{font-size:6px;bottom:5px;right:5px}
 .menu-v09 .menu-futures img{height:65px;width:100%;object-fit:cover;object-position:center 46%;border-radius:3px}
@@ -454,13 +454,13 @@ button.hud-brand:active{transform:scale(.96)}
 .coastal-world-scene{width:max(100%,calc(100dvh * .57));height:max(100%,calc(min(100vw,480px) / .66359));aspect-ratio:auto}
 .coast-world-logo{position:absolute;z-index:1;top:4.5%;left:50%;width:min(76%,310px);transform:translateX(-50%);filter:drop-shadow(0 2px 3px #27454c40);pointer-events:none}
 /* A feathered local art layer gives the hanging sign a tiny breeze-driven sway. */
-.open-sign-breeze{position:absolute;inset:0;background:url('assets/art-v097/storefront.webp') center/100% 100% no-repeat;mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);-webkit-mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);transform-origin:11.4% 37%;animation:signBreeze 7s ease-in-out infinite;pointer-events:none}
+.open-sign-breeze{position:absolute;inset:0;background:url('assets/art-v101/storefront.webp') center/100% 100% no-repeat;mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);-webkit-mask-image:radial-gradient(ellipse 19% 15% at 12% 46%,#000 57%,#0000 100%);transform-origin:11.4% 37%;animation:signBreeze 7s ease-in-out infinite;pointer-events:none}
 @keyframes signBreeze{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.75deg)}}
 #menu.hidden .open-sign-breeze{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.open-sign-breeze{display:none}}
 
 /* V0.9.8 — an illustrated, touch-friendly shop hub, not a packed settings form. */
-#upgradeOverlay{display:flex;align-items:stretch;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#153b45ad,#183d43a6 42%,#102e37d9),url('assets/art-v07/shop.webp') center/cover no-repeat;overflow:hidden}
+#upgradeOverlay{display:flex;align-items:stretch;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#153b45ad,#183d43a6 42%,#102e37d9),url('assets/art-v101/shop.webp') center/cover no-repeat;overflow:hidden}
 .pause-shell{display:flex;flex-direction:column;width:100%;max-width:416px;min-height:0;gap:12px;isolation:isolate}
 .pause-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;position:relative;gap:8px;padding:11px 12px 10px;background:#173d46ed;border:2px solid #e4c08c;border-radius:16px;box-shadow:0 3px 0 #71533a,0 6px 14px #0d282e5a,inset 0 1px #fff3be35}
 .pause-title{min-width:0;flex:1;text-align:left}
@@ -563,7 +563,7 @@ button.hud-brand:active{transform:scale(.96)}
 @media(max-width:340px){.manager-tile small{font-size:9px}.manager-tile i{width:19px;height:19px;right:4px;bottom:6px}.pause-title h2{font-size:22px}.pause-wallet{font-size:13px;padding:6px}.pause-wallet img{width:20px;height:20px}.pause-head{gap:5px}.pause-back{flex-basis:33px;height:34px}.manager-detail .upgrade-row{grid-template-columns:49px minmax(0,1fr) auto;gap:4px 7px}.manager-detail .upgrade-row img{width:47px;height:51px}}
 @media(prefers-reduced-motion:reduce){.service-burst,.service-burst .burst-star,.report-star{animation:none!important;opacity:1;transform:none}.burst-spark{display:none}.hud-box.cash-pop,.hud-box.rating-pop .rating img{animation:none!important}}
 /* The coastal title keeps the painted entrance; the surf now supplies the life. */
-.open-sign-breeze{background-image:url('assets/art-v098/storefront.webp')}
+.open-sign-breeze{background-image:url('assets/art-v101/storefront.webp')}
 .storefront-surf .surf-lines{animation:gentleSurf 4.5s ease-in-out infinite;opacity:.12}
 .coastal-traffic{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
 .coast-car{opacity:0;animation:coastalDrive 31s linear infinite}

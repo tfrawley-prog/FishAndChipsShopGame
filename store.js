@@ -13,8 +13,8 @@ const renovations=[
 // interiors use the original footprint so customer routing remains correct.
 const venueArtwork=Object.fromEntries(['starter','original','cafe','premium'].map(path=>[
  path,renovations.map((_,tier)=>({
-  interior:'assets/art-v07/shop.webp',
-  exterior:path==='starter'||path==='original'?'assets/art-v100/original-stage-'+tier+'.webp':'assets/art-v09/venue-'+path+'.webp'
+  interior:'assets/art-v101/shop.webp',
+  exterior:path==='starter'||path==='original'?'assets/art-v101/original-stage-'+tier+'.webp':'assets/art-v101/venue-'+path+'.webp'
  }))
 ]));
 const testProducts=[
@@ -83,7 +83,7 @@ function studioNav(){
  return '<nav class="studio-nav" aria-label="Shop views">'+Object.entries({overview:'Overview',exterior:'Outside',interior:'Inside',kitchen:'Kitchen'}).map(([key,label])=>'<button type="button" data-view="'+key+'" aria-pressed="'+(venuePreview===key)+'" class="'+(venuePreview===key?'active':'')+'">'+label+'</button>').join('')+'</nav>';
 }
 function buildingRows(box){
- const name=branches[businessPath]?.name||'Saltwater General Store',v=currentVenue(),color=trimColor();
+ const name=branches[businessPath]?.name||'Fry Tide',v=currentVenue(),color=trimColor();
  if(!['overview','exterior','interior','kitchen'].includes(venuePreview))venuePreview='overview';
  box.innerHTML=studioNav();
  if(venuePreview==='overview'){
@@ -129,7 +129,7 @@ function testStoreRows(box){
  box.innerHTML='<div class="test-banner"><b>TEST STORE</b><small>All test purchases are free. No real payments.</small></div><h3 class="store-heading">Add shop cash</h3><div class="cash-packs"></div><h3 class="store-heading">Upgrade packs</h3><div class="test-packs"></div><h3 class="store-heading">Explore any chapter</h3><div class="test-launch"><label for="testPath">Business</label><select id="testPath"><option value="starter">The little shop</option>'+Object.entries(branches).map(([k,b])=>'<option value="'+k+'">'+b.name+'</option>').join('')+'</select><label for="testShift">Shift</label><select id="testShift"></select><button id="testLaunch" class="primary">JUMP TO SHIFT · FREE</button><small>Keep your money, skills and upgrades. End the current shift and jump to any playable chapter.</small></div>';
  for(const p of testProducts){
   const row=document.createElement('div');row.className=p.cash?'cash-pack':'test-product';
-  row.innerHTML='<img src="'+art+p.image+'" alt=""><b>'+p.name+'</b><small>'+p.description+'</small><button data-product="'+p.id+'" '+(productMax(p)?'disabled':'')+'>'+(productMax(p)?'MAX':'FREE')+'</button>';
+  row.innerHTML='<img src="'+(p.image==='logo.webp'?'assets/art-v101/':art)+p.image+'" alt=""><b>'+p.name+'</b><small>'+p.description+'</small><button data-product="'+p.id+'" '+(productMax(p)?'disabled':'')+'>'+(productMax(p)?'MAX':'FREE')+'</button>';
   row.querySelector('button').onclick=()=>simulatePurchase(p.id);box.querySelector(p.cash?'.cash-packs':'.test-packs').append(row)
  }
  const path=$('#testPath');path.value=testPath;path.onchange=()=>{testPath=path.value;testShift=testPath==='starter'?0:6;populateTestShifts()};

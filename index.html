@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.8</title>
-<link rel="stylesheet" href="style.css?v=098">
+<title>Saltwater General Store · V0.9.9</title>
+<link rel="stylesheet" href="style.css?v=099">
 </head>
 <body>
 <div id="app">
@@ -19,22 +19,11 @@
           <path d="M340 446 Q418 437 504 444" stroke-width="1.2" opacity=".6"/>
         </g>
       </svg>
-      <svg class="coastal-traffic" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <g class="coast-car">
-          <ellipse cx="4" cy="4" rx="14" ry="25" fill="#39372e" opacity=".30"/>
-          <g stroke="#25383a" stroke-width="1.3" stroke-linejoin="round">
-            <rect x="-10" y="-21" width="20" height="42" rx="5" fill="#b1c5b2"/>
-            <rect x="-12" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="8" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="-12" y="9" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="8" y="9" width="4" height="8" rx="1" fill="#34413d"/>
-            <path d="M-7 -10 L-6 -16 H6 L7 -10Z" fill="#496969"/>
-            <rect x="-7" y="-8" width="14" height="16" rx="2" fill="#e7dcb8"/>
-            <path d="M-7 10 H7 L6 16 H-6Z" fill="#4b6060"/>
-            <path d="M-7 -19h4m6 0h4" stroke="#fff0bc" stroke-width="2"/>
-            <path d="M-7 19h4m6 0h4" stroke="#ab5040" stroke-width="2"/>
-          </g>
-        </g>
+      <svg class="coastal-birds" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g class="coast-bird-flight"><g class="coast-bird-wings" fill="#fbf3db" stroke="#567680" stroke-width=".7" stroke-linejoin="round">
+          <path d="M0 0 Q-5 -5 -13 -3 Q-8 -1 -4 2 L0 1 Q5 -1 12 -5 Q8 1 4 3 L0 2Z"/>
+          <path d="M0 0l3-1-2 3-3 1" fill="#d9ceb8" stroke="none"/>
+        </g></g>
       </svg>
     </div>
     <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
@@ -56,22 +45,11 @@
           <path d="M340 446 Q418 437 504 444" stroke-width="1.2" opacity=".6"/>
         </g>
       </svg>
-      <svg class="coastal-traffic" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-        <g class="coast-car">
-          <ellipse cx="4" cy="4" rx="14" ry="25" fill="#39372e" opacity=".30"/>
-          <g stroke="#25383a" stroke-width="1.3" stroke-linejoin="round">
-            <rect x="-10" y="-21" width="20" height="42" rx="5" fill="#b1c5b2"/>
-            <rect x="-12" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="8" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="-12" y="9" width="4" height="8" rx="1" fill="#34413d"/>
-            <rect x="8" y="9" width="4" height="8" rx="1" fill="#34413d"/>
-            <path d="M-7 -10 L-6 -16 H6 L7 -10Z" fill="#496969"/>
-            <rect x="-7" y="-8" width="14" height="16" rx="2" fill="#e7dcb8"/>
-            <path d="M-7 10 H7 L6 16 H-6Z" fill="#4b6060"/>
-            <path d="M-7 -19h4m6 0h4" stroke="#fff0bc" stroke-width="2"/>
-            <path d="M-7 19h4m6 0h4" stroke="#ab5040" stroke-width="2"/>
-          </g>
-        </g>
+      <svg class="coastal-birds" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g class="coast-bird-flight"><g class="coast-bird-wings" fill="#fbf3db" stroke="#567680" stroke-width=".7" stroke-linejoin="round">
+          <path d="M0 0 Q-5 -5 -13 -3 Q-8 -1 -4 2 L0 1 Q5 -1 12 -5 Q8 1 4 3 L0 2Z"/>
+          <path d="M0 0l3-1-2 3-3 1" fill="#d9ceb8" stroke="none"/>
+        </g></g>
       </svg>
     </div>
     <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
@@ -93,7 +71,7 @@
           <div class="manager-grid">
             <button data-tab="equipment" class="manager-tile tile-kitchen"><div class="tile-art"><img src="assets/art-v07/equipment-chips.webp" alt=""><img src="assets/art-v07/equipment-burger.webp" alt=""></div><b>Kitchen</b><small>Upgrade equipment</small><i>›</i></button>
             <button data-tab="staff" class="manager-tile tile-staff"><div class="tile-art"><img src="assets/art-v07/npc-local.webp" alt=""><img src="assets/art-v07/npc-tradie.webp" alt=""></div><b>Staff</b><small>Hire help</small><i>›</i></button>
-            <button data-tab="building" class="manager-tile tile-building"><div class="tile-art tile-scene"><img src="assets/art-v098/storefront.webp" alt=""></div><b>Building</b><small>Make it yours</small><i>›</i></button>
+            <button data-tab="building" class="manager-tile tile-building"><div class="tile-art tile-scene"><img src="assets/art-v098/storefront.webp" alt=""></div><b>Build shop</b><small>Make it yours</small><i>›</i></button>
             <button data-tab="growth" class="manager-tile tile-growth"><div class="tile-art tile-scene"><img src="assets/art-v097/coastal-world.webp" alt=""></div><b>Growth</b><small>Explore the coast</small><i>›</i></button>
             <button data-tab="store" id="testStoreTab" class="manager-tile tile-store"><div class="tile-art"><img src="assets/art-v07/coin.webp" alt=""><img src="assets/art-v07/star.webp" alt=""></div><div><b>Shop</b><small>Cash &amp; upgrade packs</small></div><i>›</i></button>
           </div>
@@ -210,9 +188,9 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=098"></script>
-<script src="navigation.js?v=098"></script>
-<script src="store.js?v=098"></script>
-<script src="game.js?v=098"></script>
+<script src="growth.js?v=099"></script>
+<script src="navigation.js?v=099"></script>
+<script src="store.js?v=099"></script>
+<script src="game.js?v=099"></script>
 </body>
 </html>

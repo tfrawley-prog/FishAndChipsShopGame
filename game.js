@@ -43,7 +43,7 @@ function saveSnapshot(){
  if(!hasSession||phase==='menu')return false;
  try{
   const customerData=customers.map(c=>({id:c.id,stage:c.stage,person:c.person,order:c.order,patience:c.patience,table:c.table,orderIndex:c.orderIndex,path:c.path,slot:c.slot,born:c.born,taken:c.taken,seated:c.seated,target:c.target,angrySeen:c.angrySeen,bumpSeen:c.bumpSeen,offstage:c.offstage,x:c.x,y:c.y,face:c.el.style.getPropertyValue('--face')}));
-  const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
+  const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,trimFinish,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
    elapsed,spawned,lastSpawn,shiftOrders,bonusMode,bonusDef,bonusAvailable,reportSummary,stats:{...stats,staffUsed:[...(stats.staffUsed||[])]},drinkQueue,drinkDue,drinkOwner:$('#drink').dataset.owner,staffNext,
    tutorialActive,tutorialStep,tutorialCustomer:tutorialCustomer?.id??null,customers:customerData,tickets:tickets.map(t=>({id:t.id,customerId:t.customer.id,need:t.need,done:t.done,readyAt:t.readyAt})),stationState:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,{qty:s.qty,state:s.state,started:s.started,readyAt:s.readyAt,liftAt:s.liftAt,owner:s.owner}]))};
   localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();return true;
@@ -55,7 +55,7 @@ document.addEventListener('click',()=>{if(hasSession)queueMicrotask(saveSnapshot
 document.addEventListener('pointerup',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
 function restore(){if(!saveData)return;money=Math.floor(clamp(saveData.money,0,99999999));prestige=Math.floor(clamp(saveData.prestige,0,2));excellenceStreak=Math.floor(clamp(saveData.excellenceStreak,0,4));rating=clamp(saveData.rating,0,5+prestige,3.5);totalServed=Math.floor(clamp(saveData.totalServed,0,9999999));id=Math.floor(clamp(saveData.id,0,9999999));level=saveData.level;
  if(branches[saveData.businessPath])choosePath(saveData.businessPath);
- buildingTier=Math.floor(clamp(saveData.buildingTier,0,renovations.length-1));drinkLevel=Math.floor(clamp(saveData.drinkLevel,1,drinksDef.cap.length));updateVenueArt();
+ buildingTier=Math.floor(clamp(saveData.buildingTier,0,renovations.length-1));trimFinish=buildingTier>0&&typeof saveData.trimFinish==='string'&&Object.hasOwn(trimFinishes,saveData.trimFinish)?saveData.trimFinish:'classic';drinkLevel=Math.floor(clamp(saveData.drinkLevel,1,drinksDef.cap.length));updateVenueArt();
  for(const d of staffDefs){mastery[d.kind]=Math.floor(clamp(saveData.mastery?.[d.kind],0,999999));if(saveData.staff?.[d.kind]?.hired)staff[d.kind]={hired:true,enabled:!!saveData.staff[d.kind].enabled}}
  let active=0;for(const d of staffDefs)if(staff[d.kind]?.enabled&&++active>staffCap(saveData.phase==='report'?Math.min(17,level+1):level))staff[d.kind].enabled=false;
  for(const d of defs){let l=Math.floor(clamp(saveData.equipment?.[d.kind],1,d.cap.length));Object.assign(cfg[d.kind],{level:l,cap:d.cap[l-1],cook:d.cook[l-1]})}}
@@ -194,7 +194,7 @@ function completeReadyOrders(){
  }
  if(changed)renderTickets()
 }
-function ringBell(){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');tone(1046,.08,'sine',.055);setTimeout(()=>tone(1318,.11,'sine',.04),70)}
+function ringBell(){if($('#shop').classList.contains('pickup-bell')){bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring')}tone(1046,.08,'sine',.055);setTimeout(()=>tone(1318,.11,'sine',.04),70)}
 let fxTimer=0,fxLast=-Infinity,fxTotal=0,fxMilestone=0;
 function clearServiceFeedback(){clearTimeout(fxTimer);$('#serviceFx').classList.add('hidden');$('#serviceFx').replaceChildren();fxLast=-Infinity;fxTotal=0;fxMilestone=0}
 function resetServiceStreak(){stats.streak=0}
@@ -268,7 +268,7 @@ function updateUpgradeUI(){
  $('#upgradeCash').textContent='$'+availableCash();$('#reportCash').textContent='$'+money;$('#reservedCosts').textContent=accruedCosts()?'$'+accruedCosts()+' reserved for accrued shift costs':'';
  upgradeRows($('#upgradeList'));upgradeRows($('#reportUpgrades'));staffRows($('#staffList'));staffRows($('#reportStaff'));growthRows($('#growthList'));growthRows($('#reportGrowth'));buildingRows($('#buildingList'));testStoreRows($('#testStoreList'))
 }
-const managerSections={equipment:['upgradeList','Kitchen'],staff:['staffList','Staff'],growth:['growthList','Growth'],building:['buildingList','Building'],store:['testStoreList','Shop']};
+const managerSections={equipment:['upgradeList','Kitchen'],staff:['staffList','Staff'],growth:['growthList','Growth'],building:['buildingList','Build your shop'],store:['testStoreList','Shop']};
 function selectTab(group,tab){
  if(group!=='manage'||tab!=='home'&&!managerSections[tab]||tab==='store'&&!TEST_STORE)return;
  const home=tab==='home';$('.pause-shell').dataset.section=tab;
@@ -278,7 +278,7 @@ function selectTab(group,tab){
  for(const [key,[id]] of Object.entries(managerSections))$('#'+id).classList.toggle('hidden',key!==tab);
  $('.manager-content').scrollTop=0;
 }
-$$('#managerHome button[data-tab]').forEach(b=>b.onclick=()=>selectTab('manage',b.dataset.tab));
+$$('#managerHome button[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==='building'){venuePreview='overview';buildingRows($('#buildingList'))}selectTab('manage',b.dataset.tab)});
 $('#managerBack').onclick=()=>selectTab('manage','home');
 function openGrowth(){
  $('#upgradeOverlay').classList.add('hidden');manageReturnToReport=false;phase='growth';hasSession=true;level=6;bonusMode=false;reportOpen=false;paused=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.remove('hidden');$('#app').classList.add('paused');const box=$('#pathChoices');box.innerHTML='';
@@ -302,7 +302,11 @@ function showTutorialStep(step){clearTutorialTarget();$('#tutorial').classList.r
 function setShopStyle(){
  updateVenueArt();$('#shop').dataset.shift=bonusMode?'night':String(level%6);$('#shop').dataset.path=businessPath||'starter';
  $('#counter span').textContent=businessPath?branches[businessPath].name.toUpperCase():'ORDER RAIL';
- $('#shop').classList.toggle('table-service',!bonusMode&&businessPath&&businessPath!=='original');
+ const dineIn=!bonusMode&&level>=6&&!!businessPath&&businessPath!=='original';
+ $('#shop').classList.toggle('table-service',dineIn);
+ // Counter collection is introduced with casual dine-in. The premium restaurant has table service.
+ // The bell is currently decorative; actual customer collection is deferred until dedicated seating gameplay.
+ $('#shop').classList.toggle('pickup-bell',dineIn&&businessPath==='cafe');
 }
 function beginShift(n,tut=false){
  clearServiceFeedback();
@@ -381,7 +385,7 @@ for(const selector of ['#mainMenuBtn','#reportMenu','#restartGame','#manageMenu'
 $('#cancelMenu').onclick=cancelMainMenu;
 $('#confirmMenu').onclick=()=>{if(saveSnapshot())location.reload();else $('#menuConfirmCopy').textContent='Could not save your store. Keep playing or try again.'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menuConfirm').classList.contains('hidden')){e.preventDefault();cancelMainMenu()}});
-$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;buildingTier=0;drinkLevel=1;venuePreview='exterior';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
+$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;buildingTier=0;drinkLevel=1;venuePreview='overview';trimFinish='classic';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
 function resumeStore(){
  restore();hasSession=true;
  if(saveData.version!==2){if(level===6&&!businessPath)openGrowth();else beginShift(level,level===0);return}

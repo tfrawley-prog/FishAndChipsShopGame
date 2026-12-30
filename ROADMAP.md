@@ -38,3 +38,13 @@ Original storefront, café and seafood house concept cards: built-in image gener
 - One approved concept per space first; then create backgrounds at each tier, equipment sprites and navigation geometry. Build and test the actual room switch and role before adding the next major space.
 
 - V0.9.5 restores automatic delivery of all completed orders, including dine-in. The waiter earns additional table tips rather than requiring manual guest taps. Keep future role interactions genuinely useful and distinct.
+
+## Build studio and original-store art milestone (V0.9.9)
+The new Manage → Build shop studio has Overview / Outside / Inside / Kitchen views, the existing fit-out and machine upgrades, and a saved choice of counter/trim finish after the first fit-out. Build the original store out first, then extend the system to the café and seafood house; the first public version should be a satisfying complete original-store chapter rather than a set of unfinished areas.
+
+Next art and gameplay sequence:
+1. Approve a consistent wide, three-quarter shopfront camera using the Hastings Point-inspired creek, roadside, verandah and quiet Australian coastal setting. Keep the shop recognisably the same across its starting condition, refreshed fit-out, expanded local institution and signature store. Produce clean base artwork at each actual footprint, plus modular paint/trim and garden/planter layers that can be swapped without repainting unrelated objects.
+2. Approve an interior art set with fixed collision geometry first. Add separate seating, table, flower and material selections only when the sprites and the corresponding room visuals are complete. Cosmetics should be optional, earnable, reversible and clearly previewed; no direct purchase of reputation.
+3. Add a dedicated seating unlock once the original shop has progressed far enough. Before that, all finished takeaway orders leave automatically; do not display a service bell. For a casual dine-in store, the seated guest waits for an order-up bell and collects food from the counter. At the fancy restaurant, use a waiter/table service instead; add mastery and delegation only when the role is playable. Prototype and test the new flow independently before replacing the present automatic delivery.
+4. Create a modular kitchen preview and then a distinct enlarged kitchen room. Art for different fryer/grill sizes should correspond to actual upgrade values; ensure the existing tap/swipe controls, dockets, and movement still work across rooms.
+5. After the original-store chapter is polished, extend the same building system to expansion routes and optional seasonal skins. Keep the approved hand-illustrated style and architecture consistent.

@@ -53,3 +53,6 @@ Tap the Saltwater logo during gameplay to pause and confirm returning to the mai
 
 ## V0.9.5 — Automatic meal delivery
 All finished orders are served automatically, including dine-in tables. The optional waiter earns additional table tips; the normal kitchen and cash mechanics remain the same. Fully completed dockets in older saves are served on resume.
+
+## V0.9.6 — Living title screen
+The menu uses the full shop illustration with a slowly rotating ceiling fan, a floating logo and simple start/continue actions. Progress details are compact and only visible for an existing save. The same save and new-store confirmation controls remain.

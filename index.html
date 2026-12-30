@@ -4,29 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.5</title>
-<link rel="stylesheet" href="style.css?v=095">
+<title>Saltwater General Store · V0.9.6</title>
+<link rel="stylesheet" href="style.css?v=096">
 </head>
 <body>
 <div id="app">
-  <div id="menu" class="overlay">
-    <div class="menu-card menu-v09">
-      <div class="menu-kicker"><span></span> AUSTRALIAN COAST · SUMMER 1997 <span></span></div>
-      <div class="menu-hero">
-        <img class="hero-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
-        <div class="menu-hero-caption">FISH · CHIPS · BURGERS · GOOD TIMES</div>
+  <div id="menu" class="overlay splash-menu">
+    <div class="splash-scene" aria-hidden="true">
+      <div class="splash-scene-inner">
+        <img class="splash-art" src="assets/art-v096/splash-shop.webp" alt="">
+        <svg class="splash-fan" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="fanFinish" x1="0" x2="0.85" y1="0" y2="1"><stop stop-color="#695b4e"/><stop offset="1" stop-color="#342d29"/></linearGradient></defs>
+          <g class="splash-fan-rotor" fill="url(#fanFinish)" stroke="#30251e" stroke-width="3" stroke-linejoin="round">
+            <path id="fanBlade" d="M120 110 L109 26 Q108 15 120 13 L139 13 Q146 13 144 26 L133 110 Z"/>
+            <use href="#fanBlade" transform="rotate(90 120 120)"/><use href="#fanBlade" transform="rotate(180 120 120)"/><use href="#fanBlade" transform="rotate(270 120 120)"/>
+          </g>
+          <circle cx="120" cy="120" r="24" fill="#343b3c" stroke="#18272b" stroke-width="3"/>
+          <circle cx="120" cy="120" r="17" fill="#d6b77f" stroke="#292820" stroke-width="2"/>
+          <ellipse cx="120" cy="122" rx="14" ry="10" fill="#fff1c6"/>
+        </svg>
       </div>
-      <h1>From little shop<br>to coastal legend.</h1>
-      <p>Cook. Serve. Build your own business.</p>
+    </div>
+    <div class="splash-shade" aria-hidden="true"></div>
+    <div class="splash-controls">
+      <img class="splash-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
+      <div class="splash-era">AUSTRALIAN COAST · SUMMER 1997</div>
       <div id="saveSummary" class="save-summary hidden"></div>
-      <button id="continueGame" class="primary hidden"><span>CONTINUE YOUR STORE</span><span>→</span></button>
+      <button id="continueGame" class="primary hidden"><span>CONTINUE YOUR STORE</span><span aria-hidden="true">→</span></button>
       <button id="startGame" class="primary"><span>OPEN THE SHOP</span><span aria-hidden="true">→</span></button>
-      <div class="menu-futures">
-        <div><img src="assets/art-v09/venue-original.webp" alt=""><b>ORIGINAL</b><small>Local legend</small></div>
-        <div><img src="assets/art-v09/venue-cafe.webp" alt=""><b>BEACH CAFÉ</b><small>Neighbourhood favourite</small></div>
-        <div><img src="assets/art-v09/venue-premium.webp" alt=""><b>SEAFOOD HOUSE</b><small>Fine dining</small></div>
-      </div>
-      <div class="menu-bottom"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.5 · YOUR COASTAL BUSINESS</small></div>
+      <div class="splash-footer"><button id="soundToggle" class="secondary quiet">SOUND: ON</button><small class="version">V0.9.6</small></div>
     </div>
   </div>
 
@@ -139,9 +145,9 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=095"></script>
-<script src="navigation.js?v=095"></script>
-<script src="store.js?v=095"></script>
-<script src="game.js?v=095"></script>
+<script src="growth.js?v=096"></script>
+<script src="navigation.js?v=096"></script>
+<script src="store.js?v=096"></script>
+<script src="game.js?v=096"></script>
 </body>
 </html>

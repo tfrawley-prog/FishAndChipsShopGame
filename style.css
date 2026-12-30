@@ -397,3 +397,27 @@ button.hud-brand:active{transform:scale(.96)}
 .confirm-card p{margin:10px 0 16px;font-size:13px}
 .confirm-card .primary,.confirm-card .secondary{min-height:44px}
 .main-menu-link{width:100%;text-align:center;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;color:#506b60;font-size:10px;font-weight:900;letter-spacing:.05em;padding:10px 3px 2px}
+
+/* V0.9.6: a full-bleed illustrated title screen; no framed menu card. */
+#menu.splash-menu{display:flex;align-items:flex-end;justify-content:center;padding:0;background:#14363e;overflow:hidden;isolation:isolate}
+.splash-scene,.splash-shade{position:absolute;inset:0;pointer-events:none}
+.splash-scene{overflow:hidden}
+.splash-scene-inner{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100%,calc(100dvh * .8473));aspect-ratio:1054/1244}
+.splash-art{display:block;width:100%;height:100%;object-fit:fill;max-width:none}
+.splash-fan{position:absolute;pointer-events:none;left:50%;top:2%;width:23%;height:auto;overflow:visible;transform:translate(-50%,-50%) scaleY(.34);filter:drop-shadow(0 4px 5px #39261670)}
+.splash-fan-rotor{transform-box:view-box;transform-origin:50% 50%;animation:splashFanRotate 12s linear infinite}
+@keyframes splashFanRotate{to{transform:rotate(360deg)}}
+#menu.hidden .splash-fan-rotor{animation-play-state:paused}
+.splash-shade{background:linear-gradient(to bottom,transparent 38%,#102c360a 49%,#102c3652 64%,#102d36c9 84%,#102b35f7 100%);z-index:1}
+.splash-controls{position:relative;z-index:2;width:min(86%,350px);margin:0 auto max(13px,env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;gap:9px}
+.splash-logo{display:block;width:min(78%,234px);margin:0 auto 1px;filter:drop-shadow(0 3px 4px #102225b9)}
+.splash-era{font-size:9px;letter-spacing:.15em;color:#fff6d6;font-weight:900;text-shadow:0 1px 4px #112c32;margin:0 0 5px}
+.splash-controls .save-summary{padding:7px 11px;border:1px solid #d2c39b99;border-radius:7px;background:#16393bdd;box-shadow:0 2px 12px #0d273366;text-align:center}
+.splash-controls .save-summary b{display:block;font:700 13px Georgia,serif;color:#ffdc91}.splash-controls .save-summary small{font-size:10px;text-align:center;color:#f2ebd4}
+.splash-controls .primary{width:100%;min-height:48px;background:linear-gradient(#57ac65,#337b47);border:1px solid #d2dba3;border-radius:8px;box-shadow:0 3px 0 #244938,0 4px 14px #12282490;justify-content:space-between;padding:12px 16px;margin:0;text-shadow:0 1px #214b30;font-size:12px;font-weight:900;letter-spacing:.045em}
+.splash-controls #startGame.new-store{min-height:40px;background:#173a3edb;color:#fff2ca;border:1px solid #c6bd92;box-shadow:0 2px 0 #102c2c,0 2px 8px #09191b80;text-shadow:0 1px #112f34;font-size:11px}
+.splash-footer{display:flex;align-items:center;justify-content:space-between;margin:2px 0 0}
+.splash-footer #soundToggle{width:auto;margin:0;padding:8px 11px;min-height:33px;border-radius:5px;border:1px solid #cbb98b99;background:#173a3eab;color:#f7ecd0;box-shadow:none;font-size:10px;letter-spacing:.03em}
+.splash-footer .version{font-size:9px;text-shadow:0 1px #112c32;color:#cec8ae}
+@media(max-height:700px){.splash-controls{gap:7px;margin-bottom:max(11px,env(safe-area-inset-bottom))}.splash-logo{width:min(66%,195px)}.splash-controls .primary{min-height:46px}.splash-shade{background:linear-gradient(transparent 37%,#102c3610 51%,#102c367c 70%,#102b35f7 100%)}}
+@media(prefers-reduced-motion:reduce){.splash-fan-rotor{animation:none}}

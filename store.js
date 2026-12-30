@@ -12,9 +12,9 @@ const renovations=[
 // Replace individual assets here as approved artwork arrives. All placeholder
 // interiors use the original footprint so customer routing remains correct.
 const venueArtwork=Object.fromEntries(['starter','original','cafe','premium'].map(path=>[
- path,renovations.map(()=>({
+ path,renovations.map((_,tier)=>({
   interior:'assets/art-v07/shop.webp',
-  exterior:path==='starter'||path==='original'?'assets/art-v098/storefront.webp':'assets/art-v09/venue-'+path+'.webp'
+  exterior:path==='starter'||path==='original'?'assets/art-v100/original-stage-'+tier+'.webp':'assets/art-v09/venue-'+path+'.webp'
  }))
 ]));
 const testProducts=[
@@ -48,6 +48,7 @@ const currentVenue=()=>venueArtwork[businessPath||'starter'][buildingTier];
 function updateVenueArt(){
  const shop=$('#shop');
  shop.dataset.building=String(buildingTier);
+ for(const img of $$('.pause-banner img,.tile-building img'))img.src=currentVenue().exterior;
  $('.art-backdrop').style.backgroundImage='url("'+currentVenue().interior+'")';
  $('#stations').dataset.building=String(buildingTier);
  $('#shopPlaque').textContent=renovations[buildingTier].name;applyTrim();
@@ -88,9 +89,9 @@ function buildingRows(box){
  if(venuePreview==='overview'){
   box.insertAdjacentHTML('beforeend','<div class="studio-hero"><img src="'+v.exterior+'" alt="'+name+'"><div><b>'+name+'</b><small>Your coastal business</small></div></div><div class="studio-rooms"><button data-view="exterior"><img src="'+v.exterior+'" alt=""><b>Outside</b><small>Building &amp; garden</small></button><button data-view="interior"><img src="'+v.interior+'" alt=""><b>Inside</b><small>Fit-out &amp; trim</small></button><button data-view="kitchen"><img src="'+art+'equipment-chips.webp" alt=""><b>Kitchen</b><small>Equipment</small></button></div>'+renovationCard());
  }else if(venuePreview==='exterior'){
-  box.insertAdjacentHTML('beforeend','<div class="studio-picture exterior-picture" data-tier="'+buildingTier+'"><img src="'+v.exterior+'" alt="'+name+' exterior"><span>OUTSIDE</span></div>'+renovationCard()+'<p class="studio-note">Exterior paint &amp; garden artwork coming next.</p>');
+  box.insertAdjacentHTML('beforeend','<div class="studio-picture exterior-picture" data-tier="'+buildingTier+'"><img src="'+v.exterior+'" alt="'+name+' exterior"><span>OUTSIDE</span></div>'+renovationCard()+'<p class="studio-note">Each fit-out changes the exterior.</p>');
  }else if(venuePreview==='interior'){
-  box.insertAdjacentHTML('beforeend','<div class="studio-picture interior-picture" data-tier="'+buildingTier+'"'+(buildingTier>0&&color?' style="--studio-trim:'+color+'"':'')+'><div class="studio-interior-art"><img src="'+v.interior+'" alt="Current shop interior"><div class="studio-trim-preview"></div></div><span>INSIDE</span></div>'+renovationCard()+'<div class="trim-picker"><div><b>Shop trim</b><small>'+(buildingTier===0?'Unlock with your first fit-out':'Choose a colour · included with your fit-out')+'</small></div><div class="trim-options">'+Object.entries(trimFinishes).map(([key,f])=>'<button data-trim="'+key+'" '+(buildingTier===0?'disabled ':'')+'aria-pressed="'+(trimFinish===key)+'" class="'+(trimFinish===key?'selected':'')+'"><i style="--swatch:'+f.sample+'"></i><span>'+f.name+'</span></button>').join('')+'</div></div><p class="studio-note">Seats &amp; decor artwork coming next.</p>');
+  box.insertAdjacentHTML('beforeend','<div class="studio-picture interior-picture" data-tier="'+buildingTier+'"'+(buildingTier>0&&color?' style="--studio-trim:'+color+'"':'')+'><div class="studio-interior-art"><img src="'+v.interior+'" alt="Current shop interior"><div class="studio-trim-preview"></div></div><span>INSIDE</span></div>'+renovationCard()+'<div class="trim-picker"><div><b>Shop trim</b><small>'+(buildingTier===0?'Unlock with your first fit-out':'Choose a colour · included with your fit-out')+'</small></div><div class="trim-options">'+Object.entries(trimFinishes).map(([key,f])=>'<button data-trim="'+key+'" '+(buildingTier===0?'disabled ':'')+'aria-pressed="'+(trimFinish===key)+'" class="'+(trimFinish===key?'selected':'')+'"><i style="--swatch:'+f.sample+'"></i><span>'+f.name+'</span></button>').join('')+'</div></div><p class="studio-note">Your trim colour appears in the working shop.</p>');
  }else{
   box.insertAdjacentHTML('beforeend','<div class="studio-kitchen"><div class="studio-kitchen-head"><b>Your kitchen</b><small>Choose a station to upgrade.</small></div><div class="studio-equipment-list"></div></div>');
   upgradeRows(box.querySelector('.studio-equipment-list'));

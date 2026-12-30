@@ -16,7 +16,7 @@ const activeShift=()=>bonusMode?bonusDef:shifts[level]||shifts[0];
 const staffDefs=[{kind:'drink',name:'Drinks assistant',threshold:6,cost:65,wage:6,sprite:'local',detail:'Pours drinks for open dockets'},{kind:'chips',name:'Fryer cook',threshold:12,cost:100,wage:10,sprite:'tradie',detail:'Loads, cooks and serves chips'},{kind:'fish',name:'Seafood cook',threshold:8,cost:120,wage:12,sprite:'fisherman',detail:'Handles fish batches'},{kind:'burger',name:'Grill cook',threshold:8,cost:120,wage:12,sprite:'parent',detail:'Handles burger batches'},{kind:'waiter',name:'Waiter',threshold:4,cost:160,wage:15,sprite:'business',detail:'Earns an extra $3 in tips per table meal'}];
 const emptyMastery=()=>Object.fromEntries(staffDefs.map(d=>[d.kind,0]));
 let mastery=emptyMastery(),staff={},drinkQueue=0,drinkDue=0,staffNext={},phase='menu',hasSession=false,reportSummary=null,savedAt=0,prestige=0,excellenceStreak=0,spawnRetry=0,manageReturnToReport=false,manageReturnToComplete=false,motionOwner=null,navViewport='';
-function choosePath(path){if(!branches[path])return;businessPath=path;shifts.splice(0,shifts.length,...starterShifts,...expansionShifts(path))}
+function choosePath(path){if(!Object.hasOwn(branches,path)||RELEASE_BUILD&&path!=='original')return;businessPath=path;shifts.splice(0,shifts.length,...starterShifts,...expansionShifts(path))}
 function forecast(sh,rep,n){
  const count=sh.orders.length;if(n===0)return count;
  return Math.max(2,Math.round(count*(.48+.145*Math.max(0,Math.min(7,rep)))));
@@ -34,27 +34,58 @@ const defs=[{kind:'chips',name:'Chip Fryer',cap:[3,4,5,6,7,8],cook:[7000,6500,60
 const cfg=Object.fromEntries(defs.map(d=>[d.kind,{cap:d.cap[0],cook:d.cook[0],green:5500,burn:7500,level:1}]));
 const stations={}; $$('.station').forEach(el=>stations[el.dataset.kind]={el,kind:el.dataset.kind,qty:0,state:'idle',started:0,readyAt:0});
 let money=0,rating=3.5,id=0,level=0,elapsed=0,spawned=0,lastSpawn=0,customers=[],tickets=[],gameStarted=false,paused=false,reportOpen=false,lastFrame=0,stats={},totalServed=0,soundOn=true,tutorialActive=false,tutorialStep=0,tutorialCustomer=null,saveData=null,frameRunning=false;
-const SAVE='saltwater-v09-campaign',LEGACY='saltwater-v08-campaign';
+const RELEASE_BUILD=false;
+const SAVE=RELEASE_BUILD?'saltwater-release-v1':'saltwater-v09-campaign',BACKUP=SAVE+'-backup',LEGACY=RELEASE_BUILD?null:'saltwater-v08-campaign',PREFS=SAVE+'-sound';
+let expectedSave=null,backupAt=-Infinity,storageConflict=false,storageBlocked=false;
+function storageMessage(message){const el=$('#storageNotice');el.textContent=message;el.classList.toggle('hidden',!message)}
+function loadSave(){
+ try{
+  expectedSave=localStorage.getItem(SAVE);
+  const primary=SaveGuard.parse(expectedSave,RELEASE_BUILD),backup=SaveGuard.parse(localStorage.getItem(BACKUP),RELEASE_BUILD);
+  const legacy=LEGACY?SaveGuard.parse(localStorage.getItem(LEGACY)):null;
+  saveData=primary||backup||legacy;
+  if(!primary&&backup)storageMessage('Recovered your last good save.');
+  else if(expectedSave&&!saveData)storageMessage('Saved store could not be read. Start fresh only when ready.');
+  soundOn=localStorage.getItem(PREFS)!=='off';
+ }catch{storageBlocked=true;storageMessage('Saving is unavailable. Progress may be lost if you leave.')}
+ $('#continueGame').classList.toggle('hidden',!saveData);
+ $('#soundToggle').setAttribute('aria-pressed',String(soundOn));$('#soundToggle').setAttribute('aria-label','Sound '+(soundOn?'on':'off'));
+}
 const clamp=(n,a,b,def=a)=>Number.isFinite(n)?Math.max(a,Math.min(b,n)):def;
-try{saveData=JSON.parse(localStorage.getItem(SAVE)||localStorage.getItem(LEGACY));if(!saveData||!Number.isInteger(saveData.level)||saveData.level<0||saveData.level>17||!Number.isFinite(saveData.money)||!Number.isFinite(saveData.rating)||saveData.level>6&&!branches[saveData.businessPath])saveData=null}catch{}
-if(saveData)$('#continueGame').classList.remove('hidden');
+loadSave();
 function saveCheckpoint(){saveSnapshot()}
 function saveSnapshot(){
- if(!hasSession||phase==='menu')return false;
+ if(!hasSession||phase==='menu'||storageConflict)return false;
  try{
   const customerData=customers.map(c=>({id:c.id,stage:c.stage,person:c.person,order:c.order,patience:c.patience,table:c.table,orderIndex:c.orderIndex,path:c.path,slot:c.slot,born:c.born,taken:c.taken,seated:c.seated,target:c.target,angrySeen:c.angrySeen,bumpSeen:c.bumpSeen,offstage:c.offstage,x:c.x,y:c.y,face:c.el.style.getPropertyValue('--face')}));
-  const state={version:2,phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,trimFinish,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
+  const state={version:2,build:RELEASE_BUILD?'release':'tester',phase,level,money,rating,prestige,excellenceStreak,totalServed,id,businessPath,mastery,staff,buildingTier,trimFinish,drinkLevel,equipment:Object.fromEntries(defs.map(d=>[d.kind,cfg[d.kind].level])),
    elapsed,spawned,lastSpawn,shiftOrders,bonusMode,bonusDef,bonusAvailable,reportSummary,stats:{...stats,staffUsed:[...(stats.staffUsed||[])]},drinkQueue,drinkDue,drinkOwner:$('#drink').dataset.owner,staffNext,
    tutorialActive,tutorialStep,tutorialCustomer:tutorialCustomer?.id??null,customers:customerData,tickets:tickets.map(t=>({id:t.id,customerId:t.customer.id,need:t.need,done:t.done,readyAt:t.readyAt})),stationState:Object.fromEntries(Object.entries(stations).map(([k,s])=>[k,{qty:s.qty,state:s.state,started:s.started,readyAt:s.readyAt,liftAt:s.liftAt,owner:s.owner}]))};
-  localStorage.setItem(SAVE,JSON.stringify(state));localStorage.removeItem(LEGACY);savedAt=performance.now();return true;
- }catch(e){console.warn('Could not save store',e);return false}
+  const raw=JSON.stringify(state),now=performance.now();
+  if(!SaveGuard.parse(raw,RELEASE_BUILD))throw new Error('Invalid save snapshot');
+  const current=localStorage.getItem(SAVE);
+  if(current!==expectedSave){handleSaveConflict();return false}
+  if(current===raw){savedAt=now;return true}
+  // Keep a last verified checkpoint; never replace a valid backup with corrupt data.
+  if(current&&SaveGuard.parse(current,RELEASE_BUILD)&&now-backupAt>=5000){localStorage.setItem(BACKUP,current);backupAt=now}
+  localStorage.setItem(SAVE,raw);expectedSave=raw;saveData=state;
+  if(LEGACY)localStorage.removeItem(LEGACY);
+  if(storageBlocked||$('#storageNotice').textContent==='Recovered your last good save.'){storageBlocked=false;storageMessage('')}
+  savedAt=now;return true;
+ }catch(e){if(!storageBlocked){console.warn('Could not save store',e);storageBlocked=true;storageMessage('Unable to save. Keep the game open until saving is restored.')}savedAt=performance.now();return false}
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveSnapshot()});
+function handleSaveConflict(){
+ storageConflict=true;paused=true;$('#app').classList.add('paused');
+ $('#storageConflict').classList.remove('hidden');
+}
+window.addEventListener('storage',e=>{if((e.key===SAVE||e.key===null)&&e.newValue!==expectedSave){if(hasSession)handleSaveConflict();else loadSave()}});
+$('#reloadStore').onclick=()=>location.reload();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){saveSnapshot();clearServiceFeedback()}else lastFrame=performance.now()});
 window.addEventListener('pagehide',saveSnapshot);
 document.addEventListener('click',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
 document.addEventListener('pointerup',()=>{if(hasSession)queueMicrotask(saveSnapshot)});
 function restore(){if(!saveData)return;money=Math.floor(clamp(saveData.money,0,99999999));prestige=Math.floor(clamp(saveData.prestige,0,2));excellenceStreak=Math.floor(clamp(saveData.excellenceStreak,0,4));rating=clamp(saveData.rating,0,5+prestige,3.5);totalServed=Math.floor(clamp(saveData.totalServed,0,9999999));id=Math.floor(clamp(saveData.id,0,9999999));level=saveData.level;
- if(branches[saveData.businessPath])choosePath(saveData.businessPath);
+ if(saveData.businessPath&&Object.hasOwn(branches,saveData.businessPath))choosePath(saveData.businessPath);
  buildingTier=Math.floor(clamp(saveData.buildingTier,0,renovations.length-1));trimFinish=buildingTier>0&&typeof saveData.trimFinish==='string'&&Object.hasOwn(trimFinishes,saveData.trimFinish)?saveData.trimFinish:'classic';drinkLevel=Math.floor(clamp(saveData.drinkLevel,1,drinksDef.cap.length));updateVenueArt();
  for(const d of staffDefs){mastery[d.kind]=Math.floor(clamp(saveData.mastery?.[d.kind],0,999999));if(saveData.staff?.[d.kind]?.hired)staff[d.kind]={hired:true,enabled:!!saveData.staff[d.kind].enabled}}
  let active=0;for(const d of staffDefs)if(staff[d.kind]?.enabled&&++active>staffCap(saveData.phase==='report'?Math.min(17,level+1):level))staff[d.kind].enabled=false;
@@ -213,7 +244,7 @@ function serviceFeedback(reward,quick){
  if(milestone){const ratingBox=$('#rating').closest('.hud-box');ratingBox.classList.remove('rating-pop');void ratingBox.offsetWidth;ratingBox.classList.add('rating-pop');buzz(65);tone(1568,.12,'sine',.035)}
 }
 function completeOrder(t){if(!tickets.includes(t))return;const age=elapsed-t.customer.taken,quick=age<22000,price={chips:5,fish:8,burger:10,drink:4},base=Object.entries(t.need).reduce((a,[k,n])=>a+price[k]*n,0),tip=quick?4:0,reward=Math.round((base+tip)*(bonusMode?1.65:(branches[businessPath]?.price||1))+(t.customer.table?3+(usingStaff('waiter')?3:0):0));
- money+=reward;stats.revenue+=reward;stats.served++;totalServed++;stats.quick+=quick?1:0;stats.serviceTime+=age;if(!bonusMode)rating=Math.min(5+prestige,rating+(quick?.13:.075));ringBell();exit(t.customer);tickets=tickets.filter(x=>x!==t);buzz(50);serviceFeedback(reward,quick);
+ money=Math.min(CASH_LIMIT,money+reward);stats.revenue+=reward;stats.served++;totalServed++;stats.quick+=quick?1:0;stats.serviceTime+=age;if(!bonusMode)rating=Math.min(5+prestige,rating+(quick?.13:.075));ringBell();exit(t.customer);tickets=tickets.filter(x=>x!==t);buzz(50);serviceFeedback(reward,quick);
  if(tutorialActive&&t.customer===tutorialCustomer){tutorialActive=false;tutorialCustomer=null;clearTutorialTarget();$('#tutorial').classList.add('hidden');lastSpawn=elapsed}
 }
 function allowed(s,auto=false){return gameStarted&&!paused&&(!tutorialActive||s.kind==='chips')&&(auto||!usingStaff(s.kind))}
@@ -260,7 +291,7 @@ function staffRows(box){
  }
 }
 function growthRows(box){
- box.innerHTML='<button class="coast-preview" type="button"><img src="assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Three equally viable destinations · unlock after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div><div class="growth-stop future"><b>04 · FUTURE EXPANSIONS</b><small>New premises, patio, valet & new roles · planned</small></div></div>';
+ box.innerHTML='<button class="coast-preview" type="button"><img src="assets/art-v097/coastal-world.webp" alt=""><span>EXPLORE THE COAST <i>→</i></span></button><div class="growth-road"><div class="growth-stop done"><b>01 · THE LITTLE SHOP</b><small>Shifts 1–6 · build your reputation</small></div><div class="growth-stop '+(businessPath?'done':'next')+'"><b>02 · THE CROSSROADS</b><small>'+(businessPath?branches[businessPath].name:'Unlock the next chapter after shift 6')+'</small></div><div class="growth-stop '+(level>=6?'next':'')+'"><b>03 · EXPAND YOUR BUSINESS</b><small>12 new shifts · '+(businessPath&&businessPath!=='original'?'table service & staff':'bulk orders, new crowds & staff')+'</small></div><div class="growth-stop '+(prestige?'done':'next')+'"><b>✦ COASTAL EXCELLENCE AWARDS</b><small>Earn 6★ then 7★ through consecutive outstanding shifts after the crossroads.</small></div><div class="growth-stop future"><b>04 · FUTURE EXPANSIONS</b><small>New premises, patio, valet & new roles · planned</small></div></div>';
  box.querySelector('.coast-preview').onclick=openCoast;
  if(!businessPath&&reportOpen&&level>=3&&level<5&&!bonusMode){const btn=document.createElement('button');btn.className='primary';btn.textContent='EARLY EXPANSION PERMIT · $250';btn.disabled=money<250||rating<4.4;btn.onclick=()=>{if(money<250||rating<4.4)return;money-=250;openGrowth()};box.append(btn);box.insertAdjacentHTML('beforeend','<small class="path-note">Requires a 4.4★ reputation. Spend earned shop cash to reach the crossroads up to two shifts early.</small>')}
 }
@@ -282,7 +313,7 @@ $$('#managerHome button[data-tab]').forEach(b=>b.onclick=()=>{if(b.dataset.tab==
 $('#managerBack').onclick=()=>selectTab('manage','home');
 function openGrowth(){
  $('#upgradeOverlay').classList.add('hidden');manageReturnToReport=false;phase='growth';hasSession=true;level=6;bonusMode=false;reportOpen=false;paused=true;$('#menu').classList.add('hidden');$('#shiftReport').classList.add('hidden');$('#growthOverlay').classList.remove('hidden');$('#app').classList.add('paused');const box=$('#pathChoices');box.innerHTML='';
- for(const [key,b] of Object.entries(branches)){const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="assets/art-v09/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
+ for(const [key,b] of Object.entries(branches)){if(RELEASE_BUILD&&key!=='original')continue;const el=document.createElement('button');el.className='path-choice';el.innerHTML='<img src="assets/art-v09/'+b.image+'" alt=""><span><b>'+b.name+'</b><em>'+b.subtitle+'</em><small>'+b.desc+'</small></span><i>→</i>';el.onclick=()=>{choosePath(key);$('#growthOverlay').classList.add('hidden');beginShift(6)};box.append(el)}saveSnapshot()
 }
 function buyUpgrade(d){let c=cfg[d.kind],idx=c.level-1;if(idx>=d.cap.length-1||availableCash()<d.cost[idx])return;money-=d.cost[idx];c.level++;c.cap=d.cap[idx+1];c.cook=d.cook[idx+1];drawStation(stations[d.kind]);updateHUD();updateUpgradeUI();saveSnapshot();buzz(60);tone(880,.1);say(d.name.toUpperCase()+' UPGRADED!')}
 function openManager(fromReport=false){
@@ -291,7 +322,7 @@ function openManager(fromReport=false){
  $('#closeUpgrades span').textContent=manageReturnToComplete||fromReport?'BACK TO RESULTS':'KEEP PLAYING';
  if(fromReport)$('#shiftReport').classList.add('hidden');testPath=businessPath||'starter';testShift=level;selectTab('manage','home');updateUpgradeUI();$('#upgradeOverlay').classList.remove('hidden');$('#app').classList.add('paused')
 }
-$('#upgradeBtn').onclick=()=>{if(gameStarted&&!reportOpen)openManager(false)};
+$('#upgradeBtn').onclick=()=>{if(gameStarted&&!reportOpen&&!storageConflict)openManager(false)};
 $('#reportManage').onclick=()=>openManager(true);
 $('#completeManage').onclick=()=>openManager(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#upgradeOverlay').classList.contains('hidden')&&$('#menuConfirm').classList.contains('hidden')&&$('#coastOverlay').classList.contains('hidden')){e.preventDefault();if($('.pause-shell').dataset.section!=='home')selectTab('manage','home');else $('#closeUpgrades').click()}});
@@ -339,7 +370,7 @@ function finishShift(){
  for(const s of Object.values(stations)){if(s.state==='ready'){stats.donated=(stats.donated||0)+s.qty}else if(!['lifting','fire'].includes(s.state))stats.waste+=s.qty}
  const wages=bonusMode?0:staffDefs.filter(d=>stats.staffUsed.has(d.kind)).reduce((n,d)=>n+d.wage,0);
  const success=stats.served/shiftOrders.length,shiftRating=Math.max(0,Math.min(5,5*success-.35*stats.burns)),bonus=bonusMode?0:success>=.9&&shiftRating>=4.5?Math.round(stats.revenue*.25)+10:success>=.75&&shiftRating>=3.5?Math.round(stats.revenue*.1):0;
- const overhead=bonusMode?0:({original:6,cafe:12,premium:22}[businessPath]||0),cost=stats.ingredients+wages+overhead,profit=stats.revenue+bonus-cost;money=Math.max(0,money+bonus-cost);
+ const overhead=bonusMode?0:({original:6,cafe:12,premium:22}[businessPath]||0),cost=stats.ingredients+wages+overhead,profit=stats.revenue+bonus-cost;money=Math.min(CASH_LIMIT,Math.max(0,money+bonus-cost));
  bonusAvailable=!bonusMode&&(level+1)%3===0&&rating>=4.3&&shiftRating>=4.5&&level<17;
  const prestigeReview=evaluatePrestige(success,profit);reportSummary={shiftRating,bonus,wages,overhead,cost,profit,prestigeReview};renderReport();saveSnapshot();tone(660,.12,'sine');setTimeout(()=>tone(880,.15,'sine'),130)
 }
@@ -373,7 +404,7 @@ function showComplete(){phase='complete';reportOpen=false;hasSession=true;$('#me
 // Confirm and freeze the clock while the player decides. Never leave after a failed save.
 let menuWasPaused=false,menuFocus=null;
 function requestMainMenu(){
- if(!hasSession||phase==='menu'||!$('#menuConfirm').classList.contains('hidden'))return;
+ if(!hasSession||phase==='menu'||storageConflict||!$('#menuConfirm').classList.contains('hidden'))return;
  menuWasPaused=paused;menuFocus=document.activeElement;clearServiceFeedback();paused=true;$('#app').classList.add('paused');toast.classList.remove('show');
  $('#menuConfirmCopy').textContent='Your store will be saved exactly where you left off.';
  $('#menuConfirm').classList.remove('hidden');$('#cancelMenu').focus({preventScroll:true})
@@ -385,7 +416,7 @@ for(const selector of ['#mainMenuBtn','#reportMenu','#restartGame','#manageMenu'
 $('#cancelMenu').onclick=cancelMainMenu;
 $('#confirmMenu').onclick=()=>{if(saveSnapshot())location.reload();else $('#menuConfirmCopy').textContent='Could not save your store. Keep playing or try again.'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#menuConfirm').classList.contains('hidden')){e.preventDefault();cancelMainMenu()}});
-$('#startGame').onclick=()=>{if(saveData&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;money=0;buildingTier=0;drinkLevel=1;venuePreview='overview';trimFinish='classic';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
+$('#startGame').onclick=()=>{if((saveData||expectedSave)&&!confirm('Start a new campaign? This replaces the saved campaign.'))return;try{if(localStorage.getItem(SAVE)!==expectedSave){loadSave();storageMessage('Store changed in another tab. Please try again.');return}localStorage.removeItem(BACKUP)}catch{}backupAt=performance.now();money=0;buildingTier=0;drinkLevel=1;venuePreview='overview';trimFinish='classic';rating=3.5;prestige=0;excellenceStreak=0;totalServed=0;id=0;businessPath=null;bonusMode=false;mastery=emptyMastery();staff={};shifts.splice(0,shifts.length,...starterShifts);for(const d of defs)Object.assign(cfg[d.kind],{level:1,cap:d.cap[0],cook:d.cook[0]});beginShift(0,true)};
 function resumeStore(){
  restore();hasSession=true;
  if(saveData.version!==2){if(level===6&&!businessPath)openGrowth();else beginShift(level,level===0);return}
@@ -398,7 +429,7 @@ function resumeStore(){
  setShopStyle();$('#menu').classList.add('hidden');floor.innerHTML='';customers=[];tickets=[];motionOwner=null;
  if(phase==='report'&&reportSummary){reportOpen=true;paused=true;gameStarted=true;$('#app').classList.add('paused');renderReport();saveSnapshot();return}
  for(const data of saveData.customers||[]){
-  const c={...data};if(!roles.some(r=>r[0]===c.person?.[0]))c.person=roles[0];makeCustomer(c);
+  const c={...data};c.person=roles.find(r=>r[0]===c.person?.[0])||roles[0];makeCustomer(c);
   const p=navigation.nearest(c,c.x,c.y);
   if(p){c.offstage=false;place(c,...p)}else{c.offstage=true;c.el.style.visibility='hidden';place(c,...door)}
   customers.push(c);
@@ -415,7 +446,7 @@ function resumeStore(){
  $('.hint').classList.toggle('hide',tickets.length>0||spawned>1);renderTickets();drawDrink();reportOpen=false;paused=false;gameStarted=true;$('#app').classList.remove('paused');lastFrame=performance.now();updateHUD();updateUpgradeUI();saveSnapshot();if(!frameRunning){frameRunning=true;requestAnimationFrame(loop)}
 }
 $('#continueGame').onclick=()=>{try{resumeStore()}catch(e){console.warn('Saved store could not be restored',e);say('SAVE COULD NOT BE RESTORED');}};
-$('#soundToggle').onclick=()=>{soundOn=!soundOn;$('#soundToggle').setAttribute('aria-pressed',String(soundOn));$('#soundToggle').setAttribute('aria-label','Sound '+(soundOn?'on':'off'));if(soundOn)tone(660)};
+$('#soundToggle').onclick=()=>{soundOn=!soundOn;$('#soundToggle').setAttribute('aria-pressed',String(soundOn));$('#soundToggle').setAttribute('aria-label','Sound '+(soundOn?'on':'off'));try{localStorage.setItem(PREFS,soundOn?'on':'off')}catch{}if(soundOn)tone(660)};
 let coastFocus=null;
 function openCoast(){coastFocus=document.activeElement;$('#coastOverlay').classList.remove('hidden');$('#closeCoast').focus({preventScroll:true})}
 function closeCoast(){$('#coastOverlay').classList.add('hidden');coastFocus?.focus({preventScroll:true});coastFocus=null}
@@ -424,7 +455,7 @@ $('#closeCoast').onclick=closeCoast;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#coastOverlay').classList.contains('hidden')){e.preventDefault();closeCoast()}});
 
 function loop(now){
- if(!gameStarted){frameRunning=false;return}if(paused){lastFrame=now;requestAnimationFrame(loop);return}
+ if(!gameStarted){frameRunning=false;return}if(paused||document.hidden||storageConflict){lastFrame=now;requestAnimationFrame(loop);return}
  const dt=Math.min(100,Math.max(0,now-lastFrame));lastFrame=now;elapsed+=dt;const sh=activeShift();
  const interval=bonusMode?sh.interval:Math.max(2900,sh.interval*(1.24-rating*.09));if((!tutorialActive&&elapsed-lastSpawn>=interval||tutorialActive&&spawned===0)&&spawn())lastSpawn=elapsed;
  moveCrowd(dt);
@@ -451,5 +482,5 @@ function loop(now){
  updateHUD();if(now-savedAt>=1000)saveSnapshot();if(spawned===shiftOrders.length&&stats.served+stats.missed===shiftOrders.length&&!customers.length){finishShift()}
  requestAnimationFrame(loop)
 }
-if(!TEST_STORE)$('#testStoreTab').classList.add('hidden');
+if(!TEST_STORE)$('#testStoreTab')?.classList.add('hidden');
 Object.values(stations).forEach(drawStation);drawDrink();updateHUD();updateUpgradeUI();

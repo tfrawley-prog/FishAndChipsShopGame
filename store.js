@@ -14,7 +14,7 @@ const renovations=[
 const venueArtwork=Object.fromEntries(['starter','original','cafe','premium'].map(path=>[
  path,renovations.map(()=>({
   interior:'assets/art-v07/shop.webp',
-  exterior:'assets/art-v09/venue-'+(path==='starter'?'original':path)+'.webp'
+  exterior:path==='starter'||path==='original'?'assets/art-v098/storefront.webp':'assets/art-v09/venue-'+path+'.webp'
  }))
 ]));
 const testProducts=[

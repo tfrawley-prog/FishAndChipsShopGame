@@ -59,3 +59,9 @@ The menu uses the full shop illustration with a slowly rotating ceiling fan, a f
 
 ## V0.9.7 — Coastal artwork-first menu
 The approved storefront illustration forms the whole menu, with two enamel-style buttons, a sound icon, a slowly turning verandah fan, a tiny sign sway and soft ocean glints. There is no era label, cash, shift or rating on this screen; the active game's HUD still shows progress. The wider illustrated coast is accessible through Manage → Growth → Explore the coast and from the business crossroads. It is a scenic world preview, not yet a navigable game area. New-store confirmation and existing campaign saves are unchanged. All animated title and world elements respect reduced motion.
+
+## V0.9.8 — Friendly pause hub and service celebrations
+- The wide creek-and-coast scene is the main menu with moving surf and an occasional small passing car. The close-up storefront without the fan is the original business's exterior preview.
+- Manage opens an illustrated hub with five large cards. Each opens its own focused page, with a back control, persistent shop-cash balance and resume button. Existing equipment, staff, building, growth and simulated tester purchases still work.
+- A completed order gets a compact coin/star bounce; genuinely consecutive quick orders trigger milestones at 3, 5, 8, 10 and every five thereafter. Slow orders, walkouts and burnt food reset the current streak. Best streak is saved with shift statistics. Visual milestones do not award additional cash or rating.
+- Shift results use the illustrated stars; reports, crossroads and confirmation controls share the warmer rounded enamel styling. Reduced motion disables scenic motion and keeps service feedback readable without animation.

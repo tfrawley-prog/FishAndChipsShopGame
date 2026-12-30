@@ -4,34 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#14363e">
-<title>Saltwater General Store · V0.9.7</title>
-<link rel="stylesheet" href="style.css?v=097">
+<title>Saltwater General Store · V0.9.8</title>
+<link rel="stylesheet" href="style.css?v=098">
 </head>
 <body>
 <div id="app">
   <div id="menu" class="overlay splash-menu coastal-menu" aria-label="Saltwater General Store main menu">
-    <div class="coastal-scene" aria-hidden="true">
-      <img class="coastal-art" src="assets/art-v097/storefront.webp" alt="">
-      <div class="open-sign-breeze"></div>
-      <svg class="verandah-fan" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="bladeCream" x1="0" x2=".85" y1="0" y2="1"><stop stop-color="#f7dfaa"/><stop offset=".6" stop-color="#d0b38a"/><stop offset="1" stop-color="#a88a64"/></linearGradient>
-          <mask id="behindMotor"><rect width="200" height="200" fill="white"/><circle cx="100" cy="100" r="13" fill="black"/></mask>
-        </defs>
-        <g mask="url(#behindMotor)">
-          <g class="verandah-rotor" fill="url(#bladeCream)" stroke="#685641" stroke-width="2.2" stroke-linejoin="round">
-            <path id="creamBlade" d="M96 91 L86 17 Q83 9 94 7 L117 6 Q126 8 125 17 L109 91 Z"/>
-            <use href="#creamBlade" transform="rotate(120 100 100)"/><use href="#creamBlade" transform="rotate(240 100 100)"/>
+    <div class="coastal-world-scene" aria-hidden="true">
+      <img class="coastal-art" src="assets/art-v097/coastal-world.webp" alt="">
+      <svg class="ocean-glint world-surf" viewBox="0 0 718 1082" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="surf-lines" fill="none" stroke="#fff8dd" stroke-linecap="round">
+          <path d="M454 385 Q515 387 565 389 T716 392" stroke-width="2.2"/>
+          <path d="M485 399 Q548 404 601 404 T709 408" stroke-width="1.6"/>
+          <path d="M340 446 Q418 437 504 444" stroke-width="1.2" opacity=".6"/>
+        </g>
+      </svg>
+      <svg class="coastal-traffic" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g class="coast-car">
+          <ellipse cx="4" cy="4" rx="14" ry="25" fill="#39372e" opacity=".30"/>
+          <g stroke="#25383a" stroke-width="1.3" stroke-linejoin="round">
+            <rect x="-10" y="-21" width="20" height="42" rx="5" fill="#b1c5b2"/>
+            <rect x="-12" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="8" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="-12" y="9" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="8" y="9" width="4" height="8" rx="1" fill="#34413d"/>
+            <path d="M-7 -10 L-6 -16 H6 L7 -10Z" fill="#496969"/>
+            <rect x="-7" y="-8" width="14" height="16" rx="2" fill="#e7dcb8"/>
+            <path d="M-7 10 H7 L6 16 H-6Z" fill="#4b6060"/>
+            <path d="M-7 -19h4m6 0h4" stroke="#fff0bc" stroke-width="2"/>
+            <path d="M-7 19h4m6 0h4" stroke="#ab5040" stroke-width="2"/>
           </g>
         </g>
       </svg>
-      <svg class="ocean-glint storefront-surf" viewBox="0 0 718 1082" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
-        <g class="surf-lines" stroke="#fff8d7" fill="none" stroke-linecap="round">
-          <path d="M454 582 Q491 585 528 584 T602 586 Q625 587 647 587" stroke-width="2.2"/>
-          <path d="M458 596 Q503 598 548 598 T640 601 M678 599 L717 599" stroke-width="1.5"/>
-        </g>
-      </svg>
     </div>
+    <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
     <div class="coastal-actions">
       <button id="continueGame" class="enamel-button hidden"><span>CONTINUE</span></button>
       <button id="startGame" class="enamel-button"><span>NEW STORE</span></button>
@@ -50,18 +56,57 @@
           <path d="M340 446 Q418 437 504 444" stroke-width="1.2" opacity=".6"/>
         </g>
       </svg>
+      <svg class="coastal-traffic" viewBox="0 0 718 1082" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <g class="coast-car">
+          <ellipse cx="4" cy="4" rx="14" ry="25" fill="#39372e" opacity=".30"/>
+          <g stroke="#25383a" stroke-width="1.3" stroke-linejoin="round">
+            <rect x="-10" y="-21" width="20" height="42" rx="5" fill="#b1c5b2"/>
+            <rect x="-12" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="8" y="-16" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="-12" y="9" width="4" height="8" rx="1" fill="#34413d"/>
+            <rect x="8" y="9" width="4" height="8" rx="1" fill="#34413d"/>
+            <path d="M-7 -10 L-6 -16 H6 L7 -10Z" fill="#496969"/>
+            <rect x="-7" y="-8" width="14" height="16" rx="2" fill="#e7dcb8"/>
+            <path d="M-7 10 H7 L6 16 H-6Z" fill="#4b6060"/>
+            <path d="M-7 -19h4m6 0h4" stroke="#fff0bc" stroke-width="2"/>
+            <path d="M-7 19h4m6 0h4" stroke="#ab5040" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
     </div>
     <img class="coast-world-logo" src="assets/art-v07/logo.webp" alt="Saltwater General Store">
     <button id="closeCoast" class="enamel-button coast-back"><span>← BACK</span></button>
   </div>
 
-  <div id="upgradeOverlay" class="overlay hidden">
-    <div class="upgrade-card">
-      <div class="menu-kicker">YOUR BUSINESS</div>
-      <h2>Manage your shop</h2>
-      <p class="upgrade-sub" id="managerIntro">Make your shop better.</p>
-      <div class="wallet">AVAILABLE CASH <b id="upgradeCash">$0</b></div><div id="reservedCosts" class="report-costs"></div><div class="manager-tabs" data-tabs="manage"><button data-tab="equipment" class="selected">KITCHEN</button><button data-tab="staff">STAFF</button><button data-tab="building">BUILDING</button><button data-tab="growth">GROWTH</button><button data-tab="store" id="testStoreTab">SHOP</button></div><div class="manager-content"><div id="upgradeList"></div><div id="staffList" class="hidden"></div><div id="growthList" class="hidden"></div><div id="buildingList" class="hidden"></div><div id="testStoreList" class="hidden"></div></div>
-      <button id="closeUpgrades" class="primary">BACK TO SHOP</button><button id="manageMenu" class="text-button main-menu-link">SAVE &amp; MAIN MENU</button>
+  <div id="upgradeOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="managerHeading">
+    <div class="pause-shell" data-section="home">
+      <div class="pause-head">
+        <button id="managerBack" class="pause-back hidden" type="button" aria-label="Back to your shop menu">‹</button>
+        <div class="pause-title"><span id="managerIntro">PAUSED</span><h2 id="managerHeading">Your shop</h2></div>
+        <div class="pause-wallet" aria-label="Available shop cash"><img src="assets/art-v07/coin.webp" alt=""><b id="upgradeCash">$0</b></div>
+      </div>
+      <div class="manager-content">
+        <div id="managerHome" class="manager-home" data-tabs="manage">
+          <div class="pause-banner">
+            <img src="assets/art-v098/storefront.webp" alt="">
+          </div>
+          <div class="manager-grid">
+            <button data-tab="equipment" class="manager-tile tile-kitchen"><div class="tile-art"><img src="assets/art-v07/equipment-chips.webp" alt=""><img src="assets/art-v07/equipment-burger.webp" alt=""></div><b>Kitchen</b><small>Upgrade equipment</small><i>›</i></button>
+            <button data-tab="staff" class="manager-tile tile-staff"><div class="tile-art"><img src="assets/art-v07/npc-local.webp" alt=""><img src="assets/art-v07/npc-tradie.webp" alt=""></div><b>Staff</b><small>Hire help</small><i>›</i></button>
+            <button data-tab="building" class="manager-tile tile-building"><div class="tile-art tile-scene"><img src="assets/art-v098/storefront.webp" alt=""></div><b>Building</b><small>Make it yours</small><i>›</i></button>
+            <button data-tab="growth" class="manager-tile tile-growth"><div class="tile-art tile-scene"><img src="assets/art-v097/coastal-world.webp" alt=""></div><b>Growth</b><small>Explore the coast</small><i>›</i></button>
+            <button data-tab="store" id="testStoreTab" class="manager-tile tile-store"><div class="tile-art"><img src="assets/art-v07/coin.webp" alt=""><img src="assets/art-v07/star.webp" alt=""></div><div><b>Shop</b><small>Cash &amp; upgrade packs</small></div><i>›</i></button>
+          </div>
+        </div>
+        <div id="managerDetail" class="manager-detail hidden">
+          <div id="reservedCosts" class="reserve-note"></div>
+          <div id="upgradeList" class="hidden"></div><div id="staffList" class="hidden"></div><div id="growthList" class="hidden"></div><div id="buildingList" class="hidden"></div><div id="testStoreList" class="hidden"></div>
+        </div>
+      </div>
+      <div class="pause-footer">
+        <button id="closeUpgrades" class="enamel-button resume-button"><span>KEEP PLAYING</span><span aria-hidden="true">›</span></button>
+        <button id="manageMenu" class="pause-menu-link">Save &amp; main menu</button>
+      </div>
     </div>
   </div>
 
@@ -126,6 +171,7 @@
     <div class="art-backdrop"></div><div class="renovation-trim"></div><div id="shopPlaque" class="renovation-plaque"></div>
     <div class="hint">TAP THE CUSTOMER AT THE COUNTER</div>
     <div class="table-marker t1">1</div><div class="table-marker t2">2</div><div id="floor"></div>
+    <div id="serviceFx" class="service-fx hidden" aria-live="polite" aria-atomic="true"></div>
     <div id="counter"><span>ORDER RAIL</span><i id="bell" aria-label="Service bell"><img src="assets/art-v07/bell.webp" alt=""></i></div>
   </main>
 
@@ -164,9 +210,9 @@
   </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="growth.js?v=097"></script>
-<script src="navigation.js?v=097"></script>
-<script src="store.js?v=097"></script>
-<script src="game.js?v=097"></script>
+<script src="growth.js?v=098"></script>
+<script src="navigation.js?v=098"></script>
+<script src="store.js?v=098"></script>
+<script src="game.js?v=098"></script>
 </body>
 </html>
